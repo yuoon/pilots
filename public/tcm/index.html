@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Herbal pantry finder</title>
-<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder. Type or tap symptoms like fatigue, insomnia or bloating, see which of ten common TCM pantry herbs traditionally match, and get a generated soup, congee or tea recipe with amounts and steps. Deep red apothecary look with an illustrated clay pot, herb library cards and safety notes.">
+<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder. Type or tap symptoms like fatigue, insomnia or bloating, say whether you run hot or cold, and see which of 18 common TCM pantry herbs traditionally match. It then writes a soup, congee or tea recipe with amounts and steps, with safety checks for pregnancy and medicines. Deep red apothecary look with an illustrated clay pot and herb library cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;800&family=Noto+Sans:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -50,6 +50,14 @@ header p{font-size:17px;max-width:34em;margin:14px 0 22px;color:#fbe9e4}
 .pk{background:#fff;color:var(--red);border:0;border-radius:999px;padding:8px 12px 8px 14px;font-weight:700;font-size:15px;min-height:40px;display:inline-flex;gap:8px;align-items:center}
 .pk span{font-size:18px;line-height:1}
 .quick{background:var(--panel);border-bottom:1px solid var(--line)}
+.pats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:34px}
+.pat{text-align:left;background:var(--chip);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:64px;display:grid;gap:2px}
+.pat span{font-size:14px;color:var(--mute)}
+.pat[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.pat[data-pat=hot][aria-pressed=true]{background:light-dark(#fde9e4,#3a1814)}
+.pat[data-pat=cold][aria-pressed=true]{background:light-dark(#e6eef8,#142236)}
+.avs{border:0;padding:0;margin:14px 0 0}.avs legend{font-weight:700;font-size:15px;padding:0}
+.temp{font-size:13px;color:var(--mute);margin-left:6px}
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px;margin-top:16px}
 .groups h3{font-size:15px;font-family:"Noto Sans",sans-serif;font-weight:700;color:var(--mute);margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -122,7 +130,7 @@ footer p{margin:0 0 6px;max-width:70em}
 <header class="band" id="find"><div class="wrap">
   <div>
     <h1>What's bothering you?</h1>
-    <p>Type how you feel. We match it to ten pantry herbs from Traditional Chinese Medicine and write you a soup, congee or tea.</p>
+    <p>Type how you feel. We match it to 18 pantry herbs from Traditional Chinese Medicine and write you a soup, congee or tea.</p>
     <form class="search" id="sf" autocomplete="off">
       <label for="q">Search your symptoms</label>
       <div class="sbox"><input id="q" type="search" placeholder="e.g. tired, can't sleep, bloated" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"><button type="submit">Add</button></div>
@@ -161,6 +169,7 @@ footer p{margin:0 0 6px;max-width:70em}
 </div></header>
 
 <section class="band quick" aria-labelledby="qh"><div class="wrap">
+  <div id="pat"></div>
   <h2 id="qh">Or tap what fits</h2>
   <div class="groups" id="groups"></div>
 </div></section>
@@ -168,14 +177,14 @@ footer p{margin:0 0 6px;max-width:70em}
 <section class="band results" id="recipe" aria-live="polite"><div class="wrap" id="res"></div></section>
 
 <section class="band lib" id="herbs"><div class="wrap">
-  <h2>The ten herbs</h2>
-  <p class="sub">Traditional TCM uses, as shown on screen in the source video. They aren't proven clinical effects.</p>
+  <h2>The eighteen herbs</h2>
+  <p class="sub">Traditional TCM uses and each herb's warming or cooling nature. These aren't proven clinical effects.</p>
   <div class="herbs" id="lib"></div>
 </div></section>
 
 <section class="band safety" id="safety"><div class="wrap">
-  <div class="card"><div class="big">Traditional, not clinical</div><p>These are traditional TCM uses, not proven effects. Astragalus and goji have the most research behind them, and it's still early-stage. Jujube, Chinese yam, lotus seed, Job's tears and fox nut are food-grade ingredients and low-risk in soups.</p></div>
-  <div class="card"><div class="big">Careful with dang gui</div><p>It can interact with blood thinners like warfarin and is generally avoided during pregnancy. Check with a doctor or pharmacist before taking it regularly. Use the toggle in the recipe card to leave it out.</p></div>
+  <div class="card"><div class="big">Traditional, not clinical</div><p>These are traditional TCM uses, not proven effects. Ginger has decent evidence for nausea. Astragalus and goji have some research behind them, but it's still early-stage. Most of the rest are food-grade ingredients, like jujube, yam, lotus seed, Job's tears, fox nut, longan, lily bulb and black sesame, so they're low-risk in soups.</p></div>
+  <div class="card"><div class="big">Three to be careful with</div><p><b>Dang gui</b> can interact with blood thinners like warfarin and is generally avoided in pregnancy. <b>Hawthorn</b> can interact with heart and blood-pressure medicines. <b>Cinnamon bark</b> is very warming and best avoided in medicinal amounts in pregnancy. Check with a doctor or pharmacist before taking any of them regularly. The checkboxes in the recipe card leave them out.</p></div>
   <div class="card"><div class="big">See a doctor when</div><p>Symptoms are severe, sudden, getting worse or lasting more than a couple of weeks. The same goes for chest pain, a racing heart with dizziness or fainting, a high fever, blood in your stool, or unexplained weight loss. If it's an emergency, call your local emergency number (911 in the US).</p></div>
 </div></section>
 
@@ -187,61 +196,83 @@ footer p{margin:0 0 6px;max-width:70em}
 <script>
 {
 const H={
-goji:{sh:"goji",n:"Gou Qi Zi",zh:"枸杞子",en:"Goji berries",c:"#d22d1e",act:"Builds blood and yin, moistens the lungs.",use:"Blurry or weak vision, eye support.",ev:"r",g:15,tg:8,tea:1,soup:1,cong:1,stage:"late",prep:"Rinse. Add in the last 10 minutes so they stay plump."},
-lotus:{sh:"lotus seed",n:"Lian Zi",zh:"莲子",en:"Lotus seeds",c:"#c9a86a",act:"Stops deficiency-type diarrhea, “stabilizes and binds”, calms the mind.",use:"Palpitations, irritability, insomnia.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Soak 1 hour. Pick out any green cores, which taste bitter."},
-jujube:{sh:"jujube",n:"Da Zao",zh:"大枣",en:"Jujubes (red dates)",c:"#7a1010",act:"Builds qi and blood, aids digestion, calms the mind.",use:"Fatigue, restlessness, low appetite.",ev:"f",u:"dates",q:6,tq:4,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse, slit or tear open, and remove the pits."},
-danggui:{sh:"dang gui",n:"Dang Gui",zh:"当归",en:"“Female ginseng”",c:"#8a5a2b",act:"Builds and moves blood.",use:"Period pain, irregular periods, pain from “blood stasis”.",ev:"c",g:6,tg:3,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse 2–3 thin slices. Remove before serving."},
-yam:{sh:"Chinese yam",n:"Shan Yao",zh:"山药",en:"Chinese yam",c:"#b8a27a",act:"Builds qi and yin, supports digestion, lungs and kidneys.",use:"Chronic fatigue, weak digestion, feeling depleted.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Rinse dried slices. For fresh yam, use about 150 g peeled chunks."},
-astragalus:{sh:"astragalus",n:"Huang Qi",zh:"黄芪",en:"Astragalus root",c:"#c7962e",act:"Builds qi, blood and yin, strengthens digestion.",use:"Immunity, recovery after illness.",ev:"r",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse the slices. They're woody, so remove them before serving."},
-foxnut:{sh:"fox nut",n:"Qian Shi",zh:"芡实",en:"Fox nut (“water ginseng”)",c:"#a8564a",act:"Benefits the kidneys, “secures essence”.",use:"Chronic loose stools, vaginal discharge. Common in soups and porridges.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Soak 1 hour."},
-coix:{sh:"Job's tears",n:"Yi Yi Ren",zh:"薏苡仁",en:"Job's tears (coix seed)",c:"#9c9a8a",act:"“Drains damp.”",use:"Swelling, joint stiffness, digestion, damp skin.",ev:"f",g:30,tg:15,tea:1,soup:1,cong:1,stage:"early",prep:"Soak 1 hour, or dry-toast in a pan for a nuttier, gentler flavor."},
-chrys:{sh:"chrysanthemum",n:"Ju Hua",zh:"菊花",en:"Chrysanthemum",c:"#e0a91a",act:"“Clears heat.”",use:"Colds with heat signs, eye strain, excess-type headaches.",ev:"f",tg:5,tea:1,soup:0,cong:0,stage:"steep",prep:"Steep, don't boil. About 8 dried flowers."},
-poria:{sh:"poria",n:"Fu Ling",zh:"茯苓",en:"Poria mushroom",c:"#8b8178",act:"Drains excess fluid, supports digestion, calms the mind.",use:"Water retention, bloating, insomnia, mild anxiety.",ev:"f",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse the dried slices."}
+goji:{sh:"goji",t:0,n:"Gou Qi Zi",zh:"枸杞子",en:"Goji berries",c:"#d22d1e",act:"Builds blood and yin, moistens the lungs.",use:"Blurry or weak vision, eye support.",ev:"r",g:15,tg:8,tea:1,soup:1,cong:1,stage:"late",prep:"Rinse. Add in the last 10 minutes so they stay plump."},
+lotus:{sh:"lotus seed",t:0,n:"Lian Zi",zh:"莲子",en:"Lotus seeds",c:"#c9a86a",act:"Stops deficiency-type diarrhea, “stabilizes and binds”, calms the mind.",use:"Palpitations, irritability, insomnia.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Soak 1 hour. Pick out any green cores, which taste bitter."},
+jujube:{sh:"jujube",t:1,n:"Da Zao",zh:"大枣",en:"Jujubes (red dates)",c:"#7a1010",act:"Builds qi and blood, aids digestion, calms the mind.",use:"Fatigue, restlessness, low appetite.",ev:"f",u:"dates",q:6,tq:4,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse, slit or tear open, and remove the pits."},
+danggui:{sh:"dang gui",t:1,n:"Dang Gui",zh:"当归",en:"“Female ginseng”",c:"#8a5a2b",act:"Builds and moves blood.",use:"Period pain, irregular periods, pain from “blood stasis”.",ev:"c",av:["preg","thin"],warn:"Dang gui can interact with blood thinners like warfarin and is generally avoided in pregnancy. Check with a doctor or pharmacist before taking it regularly.",g:6,tg:3,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse 2–3 thin slices. Remove before serving."},
+yam:{sh:"Chinese yam",t:0,n:"Shan Yao",zh:"山药",en:"Chinese yam",c:"#b8a27a",act:"Builds qi and yin, supports digestion, lungs and kidneys.",use:"Chronic fatigue, weak digestion, feeling depleted.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Rinse dried slices. For fresh yam, use about 150 g peeled chunks."},
+astragalus:{sh:"astragalus",t:1,n:"Huang Qi",zh:"黄芪",en:"Astragalus root",c:"#c7962e",act:"Builds qi, blood and yin, strengthens digestion.",use:"Immunity, recovery after illness.",ev:"r",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse the slices. They're woody, so remove them before serving."},
+foxnut:{sh:"fox nut",t:0,n:"Qian Shi",zh:"芡实",en:"Fox nut (“water ginseng”)",c:"#a8564a",act:"Benefits the kidneys, “secures essence”.",use:"Chronic loose stools, vaginal discharge. Common in soups and porridges.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Soak 1 hour."},
+coix:{sh:"Job's tears",t:-1,n:"Yi Yi Ren",zh:"薏苡仁",en:"Job's tears (coix seed)",c:"#9c9a8a",act:"“Drains damp.”",use:"Swelling, joint stiffness, digestion, damp skin.",ev:"f",g:30,tg:15,tea:1,soup:1,cong:1,stage:"early",prep:"Soak 1 hour, or dry-toast in a pan for a nuttier, gentler flavor."},
+chrys:{sh:"chrysanthemum",t:-1,n:"Ju Hua",zh:"菊花",en:"Chrysanthemum",c:"#e0a91a",act:"“Clears heat.”",use:"Colds with heat signs, eye strain, excess-type headaches.",ev:"f",tg:5,tea:1,soup:0,cong:0,stage:"steep",prep:"Steep, don't boil. About 8 dried flowers."},
+poria:{sh:"poria",t:0,n:"Fu Ling",zh:"茯苓",en:"Poria mushroom",c:"#8b8178",act:"Drains excess fluid, supports digestion, calms the mind.",use:"Water retention, bloating, insomnia, mild anxiety.",ev:"f",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse the dried slices."},
+ginger:{sh:"ginger",t:1,n:"Sheng Jiang",zh:"生姜",en:"Fresh ginger",c:"#b8862f",act:"Warms the middle and disperses cold.",use:"Colds with chills, nausea, a chilly stomach.",ev:"s",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Slice thinly, skin on."},
+chenpi:{sh:"tangerine peel",t:1,n:"Chen Pi",zh:"陈皮",en:"Dried tangerine peel",c:"#d0701a",act:"Moves qi, dries damp, transforms phlegm.",use:"Bloating, nausea, poor appetite, coughs with phlegm.",ev:"f",g:6,tg:3,tea:1,soup:1,cong:1,stage:"early",prep:"Soak 10 minutes and scrape off some of the white pith to reduce bitterness."},
+hawthorn:{sh:"hawthorn",t:1,ic:"楂",n:"Shan Zha",zh:"山楂",en:"Hawthorn berry",c:"#a12a3a",act:"Relieves food stagnation, moves blood.",use:"Feeling heavy after rich or fatty meals, sluggish digestion.",ev:"c",av:["preg","heart"],warn:"Hawthorn can interact with heart and blood-pressure medicines, such as digoxin. Check with a doctor or pharmacist, and avoid it in pregnancy.",g:15,tg:10,tea:1,soup:1,cong:0,stage:"early",prep:"Rinse the dried slices. They're tart."},
+longan:{sh:"longan",t:1,n:"Long Yan Rou",zh:"龙眼肉",en:"Dried longan",c:"#6e4a2a",act:"Builds blood, calms the mind, supports the heart and spleen.",use:"Insomnia, palpitations, poor memory, fatigue.",ev:"f",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse. It's naturally sweet."},
+lily:{sh:"lily bulb",t:-1,n:"Bai He",zh:"百合",en:"Lily bulb",c:"#9b8668",act:"Moistens the lungs, clears heat from the heart, calms the mind.",use:"Dry cough, restlessness, insomnia, mild anxiety.",ev:"f",g:20,tea:0,soup:1,cong:1,stage:"early",prep:"Soak dried petals 1 hour. For fresh bulb, separate the petals and add for the last 15 minutes."},
+mint:{sh:"mint",t:-2,n:"Bo He",zh:"薄荷",en:"Mint",c:"#3f8f6b",act:"Releases heat from the surface, cools the head and throat.",use:"Colds with heat signs, sore throat, tension headaches.",ev:"f",tg:3,tea:1,soup:0,cong:0,stage:"steep",prep:"Steep, don't boil. Skip it if you get heartburn."},
+sesame:{sh:"black sesame",t:0,ic:"芝",n:"Hei Zhi Ma",zh:"黑芝麻",en:"Black sesame",c:"#2b2522",act:"Nourishes blood and yin, moistens the intestines.",use:"Dry skin and hair, early graying, dry constipation.",ev:"f",g:30,tea:0,soup:0,cong:1,stage:"early",prep:"Toast in a dry pan until fragrant, then grind."},
+cinnamon:{sh:"cinnamon",t:2,ic:"桂",n:"Rou Gui",zh:"肉桂",en:"Cinnamon bark (cassia)",c:"#8a3f1d",act:"Strongly warms, disperses cold, eases pain.",use:"Cold hands and feet, period pain that eases with warmth.",ev:"c",av:["preg"],warn:"Cinnamon bark is very warming. Avoid medicinal amounts in pregnancy, and don't take it daily for long: cassia contains coumarin, which can affect the liver.",g:3,tg:2,tea:1,soup:1,cong:1,stage:"early",prep:"Use one small piece of bark. Remove before serving."}
 };
-const EV={r:["Some early research","f-r"],c:["Use with caution","f-c"],f:["Food-grade","f-f"]};
-const CAT={sleep:"Sleep & mind",energy:"Energy & recovery",dig:"Digestion",fluid:"Fluids, joints & skin",wom:"Women's health",eye:"Eyes, head & colds"};
+const EV={r:["Some early research","f-r"],s:["Some research","f-r"],c:["Use with caution","f-c"],f:["Food-grade","f-f"]};
+const CAT={sleep:"Sleep & mind",energy:"Energy & warmth",dig:"Digestion",fluid:"Fluids, joints & skin",wom:"Women's health",eye:"Eyes, head & colds"};
+const TEMP={"-2":"Cool","-1":"Slightly cool","0":"Neutral","1":"Warm","2":"Hot"};
+const AV={preg:"I'm pregnant or trying to be",thin:"I take blood thinners (like warfarin)",heart:"I take heart or blood-pressure medicine"};
 const PRE={sleep:"Calm-night",energy:"Restoring",dig:"Gentle-belly",fluid:"Damp-clearing",wom:"Warming",eye:"Bright-eye"};
 const S=[
-{id:"fatigue",l:"Fatigue",cat:"energy",syn:["tired","fatigue","exhausted","low energy","no energy","sluggish","drained","worn out","lethargic"],h:{yam:3,astragalus:3,jujube:2,goji:1}},
+{id:"fatigue",l:"Fatigue",cat:"energy",syn:["tired","fatigue","exhausted","low energy","no energy","sluggish","drained","worn out","lethargic"],h:{yam:3,astragalus:3,jujube:2,goji:1,longan:1}},
 {id:"depleted",l:"Feeling depleted",cat:"energy",syn:["depleted","burnout","burned out","burnt out","run down","weak"],h:{yam:3,astragalus:2,jujube:1,goji:1}},
-{id:"immunity",l:"Getting sick often",cat:"energy",syn:["immunity","immune","sick often","always sick","catch colds","get sick"],h:{astragalus:3}},
+{id:"immunity",pre:"Guarding",l:"Getting sick often",cat:"energy",syn:["immunity","immune","sick often","always sick","catch colds","get sick"],h:{astragalus:3}},
 {id:"recovery",l:"Recovering from illness",cat:"energy",syn:["recovery","recovering","after illness","after being sick","convalescing","after flu","after covid"],h:{astragalus:3,jujube:1,yam:1}},
-{id:"dryCough",l:"Dry cough or dry throat",cat:"energy",syn:["dry cough","dry throat","dry lungs"],h:{goji:2,yam:2}},
-{id:"insomnia",l:"Insomnia",cat:"sleep",syn:["insomnia","can't sleep","cant sleep","cannot sleep","trouble sleeping","poor sleep","waking up","sleepless","bad sleep"],h:{lotus:3,poria:2,jujube:2}},
-{id:"anxiety",l:"Mild anxiety",cat:"sleep",syn:["anxiety","anxious","worry","worried","nervous","stressed","stress","on edge"],h:{poria:3,lotus:1,jujube:1}},
-{id:"palp",l:"Palpitations",cat:"sleep",syn:["palpitation","racing heart","heart racing","fluttering","pounding heart"],h:{lotus:3},doc:"If palpitations are new, frequent, or come with chest pain, dizziness or fainting, get checked by a doctor first."},
+{id:"dryCough",pre:"Lung-moistening",l:"Dry cough or dry throat",cat:"energy",syn:["dry cough","dry throat","dry lungs"],h:{lily:3,goji:2,yam:2}},
+{id:"insomnia",l:"Insomnia",cat:"sleep",syn:["insomnia","can't sleep","cant sleep","cannot sleep","trouble sleeping","poor sleep","waking up","sleepless","bad sleep"],h:{lotus:3,poria:2,jujube:2,longan:2,lily:2}},
+{id:"anxiety",l:"Mild anxiety",cat:"sleep",syn:["anxiety","anxious","worry","worried","nervous","stressed","stress","on edge"],h:{poria:3,lily:2,lotus:1,jujube:1}},
+{id:"palp",l:"Palpitations",cat:"sleep",syn:["palpitation","racing heart","heart racing","fluttering","pounding heart"],h:{lotus:3,longan:2},doc:"If palpitations are new, frequent, or come with chest pain, dizziness or fainting, get checked by a doctor first."},
 {id:"irrit",l:"Irritability",cat:"sleep",syn:["irritable","irritability","short temper","snappy","cranky","moody"],h:{lotus:3}},
 {id:"restless",l:"Restlessness",cat:"sleep",syn:["restless","fidgety","can't settle","unsettled"],h:{jujube:3,lotus:1}},
-{id:"appetite",l:"Low appetite",cat:"dig",syn:["appetite","not hungry","no appetite","poor appetite"],h:{jujube:3,yam:1,astragalus:1}},
-{id:"digest",l:"Weak digestion",cat:"dig",syn:["digestion","indigestion","weak stomach","upset stomach","stomach"],h:{yam:3,astragalus:2,poria:2,coix:1,jujube:1}},
-{id:"bloat",l:"Bloating",cat:"dig",syn:["bloat","bloated","bloating","gassy","full feeling"],h:{poria:3,coix:1}},
+{id:"appetite",l:"Low appetite",cat:"dig",syn:["appetite","not hungry","no appetite","poor appetite"],h:{jujube:3,chenpi:1,hawthorn:1,yam:1,astragalus:1}},
+{id:"digest",l:"Weak digestion",cat:"dig",syn:["digestion","indigestion","weak stomach","upset stomach","stomach"],h:{yam:3,astragalus:2,poria:2,chenpi:1,coix:1,jujube:1}},
+{id:"bloat",l:"Bloating",cat:"dig",syn:["bloat","bloated","bloating","gassy","full feeling"],h:{poria:3,chenpi:2,coix:1}},
 {id:"loose",l:"Loose stools or diarrhea",cat:"dig",syn:["diarrhea","diarrhoea","loose stool","loose stools","runny stool","ibs"],h:{lotus:3,foxnut:3,yam:1},doc:"Blood in the stool, a fever, or diarrhea lasting more than a few days needs a doctor."},
 {id:"water",l:"Water retention",cat:"fluid",syn:["water retention","puffy","puffiness","retaining water","edema","oedema"],h:{poria:3,coix:3}},
 {id:"swell",l:"Swelling",cat:"fluid",syn:["swelling","swollen"],h:{coix:3,poria:2}},
 {id:"joint",l:"Joint stiffness",cat:"fluid",syn:["joint","stiff","stiffness","achy joints"],h:{coix:3}},
-{id:"skin",l:"Damp skin conditions",cat:"fluid",syn:["eczema","damp skin","oozing skin","rash","skin"],h:{coix:3}},
+{id:"skin",l:"Damp skin conditions",cat:"fluid",syn:["eczema","damp skin","oozing skin","rash","weepy skin"],h:{coix:3}},
 {id:"discharge",l:"Vaginal discharge",cat:"wom",syn:["discharge","vaginal discharge"],h:{foxnut:3}},
-{id:"period",l:"Period pain",cat:"wom",syn:["period pain","cramps","cramping","menstrual pain","painful period","dysmenorrhea"],h:{danggui:3}},
+{id:"period",l:"Period pain",cat:"wom",syn:["period pain","cramps","cramping","menstrual pain","painful period","dysmenorrhea"],h:{danggui:3,cinnamon:1}},
 {id:"irregular",l:"Irregular periods",cat:"wom",syn:["irregular period","irregular periods","irregular cycle","late period"],h:{danggui:3}},
 {id:"stasis",l:"Pain from “blood stasis”",cat:"wom",syn:["blood stasis","stabbing pain","fixed pain"],h:{danggui:3}},
 {id:"vision",l:"Blurry or weak vision",cat:"eye",syn:["blurry","blurred","vision","weak eyes","poor eyesight"],h:{goji:3}},
 {id:"eyestrain",l:"Eye strain",cat:"eye",syn:["eye strain","tired eyes","screen","dry eyes","sore eyes","red eyes"],h:{chrys:3,goji:2}},
-{id:"headache",l:"Headache",cat:"eye",syn:["headache","head ache","migraine","head pain"],h:{chrys:3},doc:"A sudden, severe headache, or one with a stiff neck, confusion or vision loss, is an emergency."},
-{id:"hotcold",l:"Cold with heat signs",cat:"eye",syn:["sore throat","fever","feeling hot","hot cold","heat","flushed","cold"],h:{chrys:3},doc:"A high fever, or one lasting more than 3 days, needs a doctor."}
+{id:"headache",pre:"Clear-head",l:"Headache",cat:"eye",syn:["headache","head ache","migraine","head pain"],h:{chrys:3,mint:1},doc:"A sudden, severe headache, or one with a stiff neck, confusion or vision loss, is an emergency."},
+{id:"hotcold",pre:"Cooling",l:"Cold with heat signs",cat:"eye",syn:["sore throat","fever","feeling hot","yellow mucus","flushed","heat signs"],h:{chrys:3,mint:3},doc:"A high fever, or one lasting more than 3 days, needs a doctor."},
+{id:"windcold",pre:"Chill-chasing",l:"Cold with chills",cat:"eye",syn:["chills","chilly","shivering","runny nose","clear mucus","common cold","a cold","head cold","caught a cold"],h:{ginger:3,cinnamon:1,chenpi:1},doc:"A high fever, trouble breathing, or a cold lasting more than 10 days needs a doctor."},
+{id:"coldhands",pre:"Warming",l:"Cold hands and feet",cat:"energy",syn:["cold hands","cold feet","always cold","feel cold","icy hands"],h:{cinnamon:3,ginger:2,danggui:1,longan:1}},
+{id:"nausea",pre:"Settling",l:"Nausea",cat:"dig",syn:["nausea","nauseous","queasy","sick to my stomach","motion sick"],h:{ginger:3,chenpi:2},doc:"Vomiting that won't stop, or nausea with severe belly pain, needs a doctor."},
+{id:"heavy",pre:"Digestive",l:"Heavy after meals",cat:"dig",syn:["overeating","overate","heavy after","after meals","food stuck","too full","rich food"],h:{hawthorn:3,chenpi:2}},
+{id:"phlegm",pre:"Phlegm-clearing",l:"Cough with phlegm",cat:"eye",syn:["phlegm","wet cough","chesty","mucus cough","congested chest"],h:{chenpi:3,ginger:1}},
+{id:"memory",pre:"Clear-mind",l:"Poor memory or focus",cat:"sleep",syn:["forgetful","memory","brain fog","can't focus","cant focus","poor concentration"],h:{longan:3,lotus:1}},
+{id:"dryskin",pre:"Nourishing",l:"Dry skin or hair",cat:"fluid",syn:["dry skin","dry hair","brittle hair","gray hair","grey hair","graying","greying"],h:{sesame:3,goji:1,danggui:1}},
+{id:"constip",pre:"Nourishing",l:"Dry constipation",cat:"dig",syn:["constipation","constipated","hard stool"],h:{sesame:3},doc:"Constipation with blood, weight loss, or a sudden change in habits needs a doctor."}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem("tcm-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tcm-"+k,JSON.stringify(v))}catch(e){}}};
-const st={sel:store.get("sel",["fatigue","insomnia"]),fmt:store.get("fmt",null),srv:store.get("srv",3),noDG:store.get("noDG",false)};
+const st={sel:store.get("sel",["fatigue","insomnia"]),fmt:store.get("fmt",null),srv:store.get("srv",3),pat:store.get("pat",""),av:store.get("av",store.get("noDG",false)?["preg","thin"]:[])};
 st.sel=st.sel.filter(id=>S.some(s=>s.id===id));
-const save=()=>{store.set("sel",st.sel);store.set("fmt",st.fmt);store.set("srv",st.srv);store.set("noDG",st.noDG)};
+const save=()=>{store.set("sel",st.sel);store.set("fmt",st.fmt);store.set("srv",st.srv);store.set("pat",st.pat);store.set("av",st.av)};
 const byId=id=>S.find(s=>s.id===id);
 
-function icon(k,sz){const c=H[k].c;return `<svg viewBox="0 0 56 56" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="${c}"/><text x="28" y="37" text-anchor="middle" class="zh" font-size="24" fill="#fff">${H[k].zh[0]}</text></svg>`}
+function icon(k,sz){const c=H[k].c;return `<svg viewBox="0 0 56 56" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="${c}"/><text x="28" y="37" text-anchor="middle" class="zh" font-size="24" fill="#fff">${H[k].ic||H[k].zh[0]}</text></svg>`}
 
 /* quick chips */
 function drawGroups(){
   $("#groups").innerHTML=Object.keys(CAT).map(c=>`<div><h3>${CAT[c]}</h3><div class="chips">${S.filter(s=>s.cat===c).map(s=>`<button class="chip" data-id="${s.id}" aria-pressed="${st.sel.includes(s.id)}">${esc(s.l)}</button>`).join("")}</div></div>`).join("");
+}
+function drawPat(){
+  const P=[["hot","I run hot","Often warm or thirsty, flushed face, yellow mucus"],["cold","I run cold","Often chilly, cold hands, pale, clear mucus"],["","Not sure","Treat me as neutral"]];
+  $("#pat").innerHTML=`<h2>Do you tend to run hot or cold?</h2><p class="sub">TCM matches herbs to your pattern, not just your symptom. Warming herbs suit people who run cold, and cooling herbs suit people who run hot.</p><div class="pats" role="group" aria-label="Hot or cold pattern">${P.map(([v,l,d])=>`<button class="pat" data-pat="${v}" aria-pressed="${st.pat===v}"><b>${l}</b><span>${d}</span></button>`).join("")}</div>`;
 }
 function drawPicked(){
   $("#picked").innerHTML=st.sel.map(id=>`<button class="pk" data-rm="${id}" aria-label="Remove ${esc(byId(id).l)}">${esc(byId(id).l)}<span aria-hidden="true">×</span></button>`).join("");
@@ -284,13 +315,21 @@ function commit(){
 
 /* scoring + recipe */
 function score(){
-  const sc={},why={};
-  for(const id of st.sel){const s=byId(id);for(const k in s.h){if(k==="danggui"&&st.noDG)continue;sc[k]=(sc[k]||0)+s.h[k];(why[k]=why[k]||[]).push(s.l)}}
-  return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(k=>({k,v:sc[k],why:why[k]}));
+  const sc={},why={},out={};
+  for(const id of st.sel){const s=byId(id);for(const k in s.h){sc[k]=(sc[k]||0)+s.h[k];(why[k]=why[k]||[]).push(s.l)}}
+  for(const k in sc){const h=H[k],t=h.t;
+    const a=(h.av||[]).find(x=>st.av.includes(x));
+    if(a){out[k]="your health answers";continue}
+    if(st.pat==="hot"){if(t>=2){out[k]="too warming when you run hot";continue}if(t===1)sc[k]*=.6;if(t<0)sc[k]*=1.3}
+    if(st.pat==="cold"){if(t<=-2){out[k]="too cooling when you run cold";continue}if(t===-1)sc[k]*=.6;if(t>=1)sc[k]*=1.3}}
+  const rank=Object.keys(sc).filter(k=>!out[k]).sort((a,b)=>sc[b]-sc[a]).map(k=>({k,v:sc[k],why:why[k]}));
+  rank.out=out;return rank;
 }
 function autoFmt(rank){
   const top=rank.slice(0,3).map(r=>r.k);
-  if(top[0]==="chrys"||(top.includes("chrys")&&rank.length<=3))return"tea";
+  if(["chrys","mint"].includes(top[0])||(top.includes("chrys")&&rank.length<=3))return"tea";
+  if(top[0]==="ginger"&&st.sel.some(id=>["windcold","nausea"].includes(id)))return"tea";
+  if(top[0]==="sesame")return"cong";
   if(st.sel.some(id=>["loose","digest","appetite","bloat"].includes(id)))return"cong";
   return"soup";
 }
@@ -304,23 +343,25 @@ function recipe(rank,fmt){
   const cats={};st.sel.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
   const topCat=Object.keys(cats).sort((a,b)=>cats[b]-cats[a])[0];
   const nm=use.slice(0,2).map(k=>H[k].sh).join(" & ");
-  const title=`${PRE[topCat]||"Nourishing"} ${nm} ${FN[fmt]}`;
+  const ps=st.sel.map(byId).filter(x=>x.cat===topCat&&x.pre);
+  const title=`${ps.length?ps[0].pre:(PRE[topCat]||"Nourishing")} ${nm} ${FN[fmt]}`;
   const ing=use.map(k=>[`${H[k].n} · ${H[k].en}`,amt(k)]);
   const water=fmt==="tea"?Math.round(3*f*10)/10:fmt==="cong"?Math.round(7*f*10)/10:Math.round(8*f*10)/10;
-  if(fmt==="soup"){ing.push(["Chicken thighs or pork ribs (or 8 dried shiitake for vegetarian)",Math.round(450*f)+" g"]);ing.push(["Fresh ginger","2 slices"]);ing.push(["Water",water+" cups"]);ing.push(["Salt","to taste"])}
+  if(fmt==="soup"){ing.push(["Chicken thighs or pork ribs (or 8 dried shiitake for vegetarian)",Math.round(450*f)+" g"]);if(!use.includes("ginger"))ing.push(["Fresh ginger","2 slices"]);ing.push(["Water",water+" cups"]);ing.push(["Salt","to taste"])}
   if(fmt==="cong"){ing.push(["Jasmine rice, rinsed",Math.round(100*f)+" g"]);ing.push(["Water",water+" cups"]);ing.push(["Salt, or a little rock sugar for sweet","to taste"])}
   if(fmt==="tea"){ing.push(["Water",water+" cups"]);ing.push(["Honey (optional)","to taste"])}
-  const soak=use.filter(k=>["lotus","foxnut","coix"].includes(k)).map(k=>H[k].en.replace(/ \(.*\)/,""));
+  const soak=use.filter(k=>["lotus","foxnut","coix","lily"].includes(k)).map(k=>H[k].en.replace(/ \(.*\)/,""));
   const early=use.filter(k=>H[k].stage==="early").map(k=>H[k].n);
   const late=use.filter(k=>H[k].stage==="late").map(k=>H[k].n);
   const steep=use.filter(k=>H[k].stage==="steep").map(k=>H[k].n);
-  const woody=use.filter(k=>["astragalus","danggui"].includes(k)).map(k=>H[k].n);
+  const woody=use.filter(k=>["astragalus","danggui","cinnamon","chenpi"].includes(k)).map(k=>H[k].n);
   const L=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a.at(-1):a[0];
   const st2=[];
-  st2.push("Rinse all the herbs."+(soak.length?` Soak the ${L(soak).toLowerCase()} for 1 hour, then drain.`:"")+(use.includes("jujube")?" Slit the jujubes and remove the pits.":""));
+  const pr=use.filter(k=>["sesame","chenpi"].includes(k)).map(k=>H[k].prep).join(" ");
+  st2.push("Rinse all the herbs."+(pr?" "+pr:"")+(soak.length?` Soak the ${L(soak).toLowerCase()} for 1 hour, then drain.`:"")+(use.includes("jujube")?" Slit the jujubes and remove the pits.":""));
   if(fmt==="soup"){
     st2.push("Blanch the meat in boiling water for 3 minutes, then drain and rinse. This keeps the broth clear. Skip this step for shiitake.");
-    st2.push(`Put the meat, ginger${early.length?", "+L(early):""} and water in a pot. Bring to a boil, then cover and simmer gently for 1½ hours.`);
+    st2.push(`Put the meat${use.includes("ginger")?"":", 2 slices of ginger"}${early.length?", "+L(early):""} and water in a pot. Bring to a boil, then cover and simmer gently for 1½ hours.`);
     if(late.length)st2.push(`Add the ${L(late)} for the last 10 minutes.`);
     st2.push((woody.length?`Remove the ${L(woody)} slices. `:"")+"Season with salt and serve hot.");
   }
@@ -341,21 +382,22 @@ function recipe(rank,fmt){
 }
 
 function update(scroll){
-  save();drawGroups();drawPicked();
+  save();drawPat();drawGroups();drawPicked();
   const res=$("#res");
   if(!st.sel.length){res.innerHTML=`<div class="empty"><b>Pick a symptom to start</b>Search above or tap a chip, and your herbs and recipe will appear here.</div>`;return}
   const rank=score();
-  if(!rank.length){res.innerHTML=`<div class="empty"><b>Nothing left to cook with</b>Dang gui is the only match for these symptoms, and you've chosen to leave it out. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`;return}
+  const outL=Object.keys(rank.out).map(k=>`${H[k].n} (${rank.out[k]})`);
+  if(!rank.length){res.innerHTML=`<div class="empty"><b>Nothing left to cook with</b>Every match for these symptoms was left out: ${esc(outL.join(", "))}. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`;return}
   const fmt=st.fmt||autoFmt(rank);
   const r=recipe(rank,fmt);
   const max=rank[0].v;
   const docs=st.sel.map(byId).filter(s=>s.doc);
   const dropTxt=r.drop.length?`<div class="note info">${r.drop.map(k=>H[k].n).join(", ")} ${r.drop.length>1?"don't":"doesn't"} suit a ${FN[fmt]}. ${fmt==="tea"?"Switch to Soup or Congee":"Switch to Tea"} to include ${r.drop.length>1?"them":"it"}.</div>`:"";
-  const dg=r.use.includes("danggui")?`<div class="note warn"><b>Dang gui:</b> it can interact with blood thinners like warfarin and is generally avoided in pregnancy. Check with a doctor or pharmacist before taking it regularly.</div>`:"";
+  const dg=r.use.filter(k=>H[k].warn).map(k=>`<div class="note warn"><b>${H[k].n}:</b> ${esc(H[k].warn)}</div>`).join("")+(outL.length?`<div class="note info">Left out: ${esc(outL.join(", "))}.</div>`:"");
   res.innerHTML=`
   <div>
     <h2>Your herbs</h2>
-    <p class="sub">Ranked by how many of your symptoms each one traditionally addresses.</p>
+    <p class="sub">Ranked by how many of your symptoms each one traditionally addresses${st.pat?`, adjusted because you run ${st.pat}`:""}.</p>
     <ol class="rank">${rank.map(x=>{const h=H[x.k];return `<li>${icon(x.k,40)}<div><div class="nm">${h.n} <i>${esc(h.en)}</i><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><div class="bar"><span style="width:${Math.round(x.v/max*100)}%"></span></div><div class="why">For ${esc(x.why.join(", ").toLowerCase())}</div></div></li>`}).join("")}</ol>
     ${docs.map(s=>`<div class="note warn">${esc(s.doc)}</div>`).join("")}
   </div>
@@ -371,7 +413,7 @@ function update(scroll){
       <div><h3>Method</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
     </div>
     ${dropTxt}${dg}
-    <label class="tog"><input type="checkbox" id="nodg" ${st.noDG?"checked":""}> <span>I'm pregnant or take blood thinners, so leave dang gui out.</span></label>
+    <fieldset class="avs"><legend>Leave out herbs that aren't right if…</legend>${Object.keys(AV).map(a=>`<label class="tog"><input type="checkbox" data-av="${a}" id="av-${a}" ${st.av.includes(a)?"checked":""}> <span>${AV[a]}</span></label>`).join("")}</fieldset>
     <div class="row"><button class="btn" id="copy">Copy recipe</button><button class="btn alt" id="clr">Clear symptoms</button><span id="cmsg" class="why" role="status"></span></div>
     <p class="why" style="margin-top:14px">Amounts are typical home-cooking quantities, not a prescription.</p>
   </div>`;
@@ -380,7 +422,7 @@ function update(scroll){
 }
 
 /* library */
-$("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh" style="font-size:16px;opacity:.7">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
+$("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh" style="font-size:16px;opacity:.7">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="temp">· ${TEMP[h.t]}</span><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
 
 /* events */
 $("#q").addEventListener("input",drawSug);
@@ -404,11 +446,12 @@ $("#res").addEventListener("click",async e=>{
   else if(t.id==="clr"){st.sel=[];st.fmt=null;update(false)}
   else if(t.id==="copy"){
     const r=$("#res")._r;
-    const txt=`${r.title}\n\nIngredients\n${r.ing.map(([a,b])=>`- ${a}: ${b}`).join("\n")}\n\nMethod\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join("\n")}\n\nTraditional TCM uses, not medical advice.${r.use.includes("danggui")?" Dang gui can interact with blood thinners and is generally avoided in pregnancy.":""}`;
+    const txt=`${r.title}\n\nIngredients\n${r.ing.map(([a,b])=>`- ${a}: ${b}`).join("\n")}\n\nMethod\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join("\n")}\n\nTraditional TCM uses, not medical advice.${r.use.filter(k=>H[k].warn).map(k=>" "+H[k].warn).join("")}`;
     try{await navigator.clipboard.writeText(txt);$("#cmsg").textContent="Copied."}catch(err){$("#cmsg").textContent="Couldn't copy here. Select the text and copy it instead."}
   }
 });
-$("#res").addEventListener("change",e=>{if(e.target.id==="nodg"){st.noDG=e.target.checked;update(false)}});
+$("#res").addEventListener("change",e=>{const a=e.target.dataset.av;if(!a)return;st.av=e.target.checked?[...new Set([...st.av,a])]:st.av.filter(x=>x!==a);update(false)});
+$("#pat").addEventListener("click",e=>{const b=e.target.closest("[data-pat]");if(!b)return;st.pat=b.dataset.pat;update(false)});
 update(false);
 }
 </script>
