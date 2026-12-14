@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Herbal pantry finder</title>
-<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder. Type or tap symptoms like fatigue, insomnia or bloating, say whether you run hot or cold, and see which of 18 common TCM pantry herbs traditionally match. It then writes a soup, congee or tea recipe with amounts and steps, with safety checks for pregnancy and medicines. Deep red apothecary look with an illustrated clay pot and herb library cards.">
+<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder and qigong routine. Type or tap symptoms like fatigue, insomnia or stiffness from sitting, say whether you run hot or cold, and get matching TCM pantry herbs, a generated soup, congee or tea recipe, and matching qigong moves. Includes a guided 5-minute timer with stick-figure illustrations. Deep red apothecary look with an illustrated clay pot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;800&family=Noto+Sans:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -100,6 +100,26 @@ ol.steps li{margin-bottom:10px}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .tog{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-top:14px;cursor:pointer}
 .tog input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.move{background:var(--bg)}
+.player{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,3vw,40px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);margin:18px 0}
+.stage svg{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
+.now{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.now span{color:var(--mute);font-size:15px}.now b{font-family:"Noto Serif",serif;font-size:clamp(24px,4vw,34px)}
+.clock{font-family:"Noto Serif",serif;font-size:clamp(44px,8vw,72px);font-weight:800;color:var(--red);line-height:1.1;font-variant-numeric:tabular-nums}
+.pbar{height:10px}.pbar span{transition:width .9s linear}
+.how{margin:10px 0 0;max-width:36em}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:16px}
+.mv{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;text-align:left;width:100%}
+.mv[aria-current=true]{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.mv svg{width:72px;height:86px}
+.mv b{display:block;font-size:16px}.mv small{display:block;color:var(--mute);font-size:14px;line-height:1.4;margin-top:3px}
+.fig{stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig circle{fill:var(--ink);stroke:none}
+.fx{stroke:var(--red);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:5 6}
+:root[data-theme=dark] .fx{stroke:#ef6b5b}
+.mvres{grid-column:1/-1;margin-top:8px}
+.mvres h2{margin-bottom:6px}
+@media(max-width:820px){.player{grid-template-columns:minmax(0,1fr)}.stage svg{max-width:150px}}
 .lib{background:var(--red2);color:#fff}
 .lib .sub{color:#f1cfc7}
 .herbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:20px}
@@ -125,12 +145,12 @@ footer p{margin:0 0 6px;max-width:70em}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#recipe">Recipe</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
+<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#recipe">Recipe</a><a href="#move">Move</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
 
 <header class="band" id="find"><div class="wrap">
   <div>
     <h1>What's bothering you?</h1>
-    <p>Type how you feel. We match it to 18 pantry herbs from Traditional Chinese Medicine and write you a soup, congee or tea.</p>
+    <p>Type how you feel. We match it to 18 pantry herbs from Traditional Chinese Medicine and write you a soup, congee or tea, plus moves to go with it.</p>
     <form class="search" id="sf" autocomplete="off">
       <label for="q">Search your symptoms</label>
       <div class="sbox"><input id="q" type="search" placeholder="e.g. tired, can't sleep, bloated" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"><button type="submit">Add</button></div>
@@ -175,6 +195,23 @@ footer p{margin:0 0 6px;max-width:70em}
 </div></section>
 
 <section class="band results" id="recipe" aria-live="polite"><div class="wrap" id="res"></div></section>
+
+<section class="band move" id="move"><div class="wrap">
+  <h2>5-minute reset for sitting all day</h2>
+  <p class="sub">Six qigong moves, about 50 seconds each. From a video by @tcmyogisophia on TikTok. The step descriptions are our reading of the moves shown.</p>
+  <div class="player">
+    <div class="stage" id="stage"></div>
+    <div class="pctl">
+      <div class="now"><span id="pnum"></span><b id="pname"></b></div>
+      <div class="clock" id="pclock">0:50</div>
+      <div class="bar pbar"><span id="pfill"></span></div>
+      <p id="phow" class="how"></p>
+      <div class="row"><button class="btn" id="pgo">Start routine</button><button class="btn alt" id="pnext">Next move</button><button class="btn alt" id="preset">Restart</button></div>
+    </div>
+  </div>
+  <div class="moves" id="moves"></div>
+  <div class="note warn">Go gently and stop if anything hurts. If you have a back, neck, knee or other joint injury, check with a physio or doctor first.</div>
+</div></section>
 
 <section class="band lib" id="herbs"><div class="wrap">
   <h2>The eighteen herbs</h2>
@@ -221,8 +258,8 @@ const TEMP={"-2":"Cool","-1":"Slightly cool","0":"Neutral","1":"Warm","2":"Hot"}
 const AV={preg:"I'm pregnant or trying to be",thin:"I take blood thinners (like warfarin)",heart:"I take heart or blood-pressure medicine"};
 const PRE={sleep:"Calm-night",energy:"Restoring",dig:"Gentle-belly",fluid:"Damp-clearing",wom:"Warming",eye:"Bright-eye"};
 const S=[
-{id:"fatigue",l:"Fatigue",cat:"energy",syn:["tired","fatigue","exhausted","low energy","no energy","sluggish","drained","worn out","lethargic"],h:{yam:3,astragalus:3,jujube:2,goji:1,longan:1}},
-{id:"depleted",l:"Feeling depleted",cat:"energy",syn:["depleted","burnout","burned out","burnt out","run down","weak"],h:{yam:3,astragalus:2,jujube:1,goji:1}},
+{id:"fatigue",mv:["shake","legs"],l:"Fatigue",cat:"energy",syn:["tired","fatigue","exhausted","low energy","no energy","sluggish","drained","worn out","lethargic"],h:{yam:3,astragalus:3,jujube:2,goji:1,longan:1}},
+{id:"depleted",mv:["shake"],l:"Feeling depleted",cat:"energy",syn:["depleted","burnout","burned out","burnt out","run down","weak"],h:{yam:3,astragalus:2,jujube:1,goji:1}},
 {id:"immunity",pre:"Guarding",l:"Getting sick often",cat:"energy",syn:["immunity","immune","sick often","always sick","catch colds","get sick"],h:{astragalus:3}},
 {id:"recovery",l:"Recovering from illness",cat:"energy",syn:["recovery","recovering","after illness","after being sick","convalescing","after flu","after covid"],h:{astragalus:3,jujube:1,yam:1}},
 {id:"dryCough",pre:"Lung-moistening",l:"Dry cough or dry throat",cat:"energy",syn:["dry cough","dry throat","dry lungs"],h:{lily:3,goji:2,yam:2}},
@@ -237,7 +274,10 @@ const S=[
 {id:"loose",l:"Loose stools or diarrhea",cat:"dig",syn:["diarrhea","diarrhoea","loose stool","loose stools","runny stool","ibs"],h:{lotus:3,foxnut:3,yam:1},doc:"Blood in the stool, a fever, or diarrhea lasting more than a few days needs a doctor."},
 {id:"water",l:"Water retention",cat:"fluid",syn:["water retention","puffy","puffiness","retaining water","edema","oedema"],h:{poria:3,coix:3}},
 {id:"swell",l:"Swelling",cat:"fluid",syn:["swelling","swollen"],h:{coix:3,poria:2}},
-{id:"joint",l:"Joint stiffness",cat:"fluid",syn:["joint","stiff","stiffness","achy joints"],h:{coix:3}},
+{id:"joint",l:"Joint stiffness",cat:"fluid",syn:["joint","stiffness","achy joints","stiff joints"],h:{coix:3},mv:["spine"]},
+{id:"sitting",l:"Stiff from sitting all day",cat:"fluid",syn:["sitting","desk","stiff back","stiff neck","sore back","back stiffness","posture","slouch","sedentary","computer all day"],h:{},mv:["taps","twist","slouch","spine","legs","shake"]},
+{id:"shoulders",l:"Tight neck or shoulders",cat:"fluid",syn:["tight shoulders","shoulders are tight","shoulder","neck is stiff","shoulder tension","stiff shoulders","neck tension","tight neck","sore shoulders","sore neck"],h:{},mv:["taps","twist","slouch"]},
+{id:"legs",l:"Heavy, tired legs",cat:"energy",syn:["heavy legs","tired legs","leg fatigue","restless legs"],h:{},mv:["legs","shake"]},
 {id:"skin",l:"Damp skin conditions",cat:"fluid",syn:["eczema","damp skin","oozing skin","rash","weepy skin"],h:{coix:3}},
 {id:"discharge",l:"Vaginal discharge",cat:"wom",syn:["discharge","vaginal discharge"],h:{foxnut:3}},
 {id:"period",l:"Period pain",cat:"wom",syn:["period pain","cramps","cramping","menstrual pain","painful period","dysmenorrhea"],h:{danggui:3,cinnamon:1}},
@@ -248,7 +288,7 @@ const S=[
 {id:"headache",pre:"Clear-head",l:"Headache",cat:"eye",syn:["headache","head ache","migraine","head pain"],h:{chrys:3,mint:1},doc:"A sudden, severe headache, or one with a stiff neck, confusion or vision loss, is an emergency."},
 {id:"hotcold",pre:"Cooling",l:"Cold with heat signs",cat:"eye",syn:["sore throat","fever","feeling hot","yellow mucus","flushed","heat signs"],h:{chrys:3,mint:3},doc:"A high fever, or one lasting more than 3 days, needs a doctor."},
 {id:"windcold",pre:"Chill-chasing",l:"Cold with chills",cat:"eye",syn:["chills","chilly","shivering","runny nose","clear mucus","common cold","a cold","head cold","caught a cold"],h:{ginger:3,cinnamon:1,chenpi:1},doc:"A high fever, trouble breathing, or a cold lasting more than 10 days needs a doctor."},
-{id:"coldhands",pre:"Warming",l:"Cold hands and feet",cat:"energy",syn:["cold hands","cold feet","always cold","feel cold","icy hands"],h:{cinnamon:3,ginger:2,danggui:1,longan:1}},
+{id:"coldhands",mv:["legs","shake"],pre:"Warming",l:"Cold hands and feet",cat:"energy",syn:["cold hands","cold feet","always cold","feel cold","icy hands"],h:{cinnamon:3,ginger:2,danggui:1,longan:1}},
 {id:"nausea",pre:"Settling",l:"Nausea",cat:"dig",syn:["nausea","nauseous","queasy","sick to my stomach","motion sick"],h:{ginger:3,chenpi:2},doc:"Vomiting that won't stop, or nausea with severe belly pain, needs a doctor."},
 {id:"heavy",pre:"Digestive",l:"Heavy after meals",cat:"dig",syn:["overeating","overate","heavy after","after meals","food stuck","too full","rich food"],h:{hawthorn:3,chenpi:2}},
 {id:"phlegm",pre:"Phlegm-clearing",l:"Cough with phlegm",cat:"eye",syn:["phlegm","wet cough","chesty","mucus cough","congested chest"],h:{chenpi:3,ginger:1}},
@@ -387,7 +427,7 @@ function update(scroll){
   if(!st.sel.length){res.innerHTML=`<div class="empty"><b>Pick a symptom to start</b>Search above or tap a chip, and your herbs and recipe will appear here.</div>`;return}
   const rank=score();
   const outL=Object.keys(rank.out).map(k=>`${H[k].n} (${rank.out[k]})`);
-  if(!rank.length){res.innerHTML=`<div class="empty"><b>Nothing left to cook with</b>Every match for these symptoms was left out: ${esc(outL.join(", "))}. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`;return}
+  if(!rank.length){res.innerHTML=(outL.length?`<div class="empty"><b>Nothing left to cook with</b>Every herb match for these symptoms was left out: ${esc(outL.join(", "))}. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`:`<div class="empty"><b>This one's about movement</b>No herbs match these symptoms. Try the moves below.</div>`)+`<div class="row" style="grid-column:1/-1;justify-content:center"><button class="btn alt" id="clr">Clear symptoms</button></div>`+movesHTML();return}
   const fmt=st.fmt||autoFmt(rank);
   const r=recipe(rank,fmt);
   const max=rank[0].v;
@@ -418,8 +458,54 @@ function update(scroll){
     <p class="why" style="margin-top:14px">Amounts are typical home-cooking quantities, not a prescription.</p>
   </div>`;
   res._r=r;
+  res.insertAdjacentHTML("beforeend",movesHTML());
   if(scroll)document.getElementById("recipe").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
+
+/* moves */
+const MV=[
+{id:"taps",n:"Shoulder Cross Taps",how:"Stand tall with feet hip-width apart. Swing both arms across your chest so each hand taps the opposite shoulder, then swing them open wide. Keep it loose and rhythmic.",
+ p:[[[60,44],[40,32]],[[40,44],[60,32]],[[45,84],[43,106]],[[55,84],[57,106]]],fx:"M20 36q-12 10 0 20M80 36q12 10 0 20"},
+{id:"twist",n:"Unwind & Twist",how:"Reach one hand up behind your head and the other behind your lower back. Turn your upper body toward the raised arm. Switch sides and keep alternating.",
+ p:[[[38,50],[47,60]],[[66,20],[56,10]],[[45,84],[43,106]],[[55,84],[57,106]]],fx:"M26 70q24 14 48 0"},
+{id:"slouch",n:"Undo Slouching",how:"Sweep one arm up and overhead in a big arc as you lift your chest, then let it fall back down. Alternate arms, like a slow backstroke.",
+ p:[[[40,14],[34,2]],[[62,46],[72,58]],[[45,84],[43,106]],[[55,84],[57,106]]],fx:"M22 30q-6-28 22-30"},
+{id:"spine",n:"Spinal Mobility Boost",how:"Take a wide stance with soft knees. Hold your forearms level in front of your chest, then turn your torso side to side from the waist. Keep your hips steady.",
+ p:[[[32,42],[56,40]],[[68,44],[44,46]],[[36,82],[28,106]],[[64,82],[72,106]]],fx:"M18 40h-8m4-4-4 4 4 4M82 40h8m-4-4 4 4-4 4"},
+{id:"legs",n:"Wake Up Tired Legs",how:"March in place, lifting each knee high. Keep your fists at chest height and swing your arms in time.",
+ p:[[[36,46],[40,34]],[[64,44],[62,56]],[[38,72],[42,90]],[[54,84],[53,106]]],fx:"M24 92v-16m-4 4 4-4 4 4"},
+{id:"shake",n:"Shake Off Fatigue",how:"Rise onto your toes, then drop gently onto your heels. Let your arms and shoulders hang loose, and keep a soft bounce going.",
+ p:[[[40,46],[37,64]],[[60,46],[63,64]],[[46,84],[45,102]],[[54,84],[55,102]]],fx:"M36 112h28M40 117h20"}
+];
+const SEC=50;
+function fig(m,w,h){const [la,ra,ll,rl]=m.p,N="50 28",HP="50 62",seg=(o,[a,b])=>`M${o} L${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+  return `<svg viewBox="0 -4 100 124" width="${w}" height="${h}" role="img" aria-label="Stick figure doing ${esc(m.n)}"><path class="fx" d="${m.fx}"/><g class="fig"><circle cx="50" cy="16" r="10"/><path d="M50 28 L50 62"/><path d="${seg(N,la)}"/><path d="${seg(N,ra)}"/><path d="${seg(HP,ll)}"/><path d="${seg(HP,rl)}"/></g></svg>`}
+const pl={i:0,left:SEC,run:false,t:null,end:0};
+const mm=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function drawPlayer(){const m=MV[pl.i];
+  $("#stage").innerHTML=fig(m,300,372);$("#pnum").textContent=`Move ${pl.i+1} of ${MV.length}`;$("#pname").textContent=m.n;$("#phow").textContent=m.how;
+  $("#pclock").textContent=mm(pl.left);$("#pfill").style.width=((SEC-pl.left)/SEC*100)+"%";
+  $("#pgo").textContent=pl.run?"Pause":(pl.left<SEC?"Resume":pl.i>0?"Start from here":"Start routine");
+  document.querySelectorAll(".mv").forEach((b,j)=>b.setAttribute("aria-current",j===pl.i))}
+function tick(){pl.left=Math.max(0,Math.ceil((pl.end-Date.now())/1000));
+  if(pl.left===0){if(pl.i<MV.length-1){pl.i++;pl.left=SEC;pl.end=Date.now()+SEC*1000}else{stop();pl.left=0;drawPlayer();$("#pname").textContent="Done. Nice work.";$("#pgo").textContent="Start again";pl.i=0;pl.done=true;return}}
+  drawPlayer()}
+function stop(){pl.run=false;clearInterval(pl.t)}
+function go(){if(pl.done){pl.done=false;pl.i=0;pl.left=SEC}pl.run=true;pl.end=Date.now()+pl.left*1000;clearInterval(pl.t);pl.t=setInterval(tick,250);drawPlayer()}
+function jump(i){stop();pl.done=false;pl.i=i;pl.left=SEC;drawPlayer()}
+$("#moves").innerHTML=MV.map((m,j)=>`<button class="mv" data-mv="${j}">${fig(m,72,86)}<span><b>${j+1}. ${esc(m.n)}</b><small>${esc(m.how)}</small></span></button>`).join("");
+$("#moves").addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(b){jump(+b.dataset.mv);$("#move").scrollIntoView()}});
+$("#pgo").addEventListener("click",()=>pl.run?(stop(),drawPlayer()):go());
+$("#pnext").addEventListener("click",()=>{const r=pl.run;jump((pl.i+1)%MV.length);if(r)go()});
+$("#preset").addEventListener("click",()=>jump(0));
+drawPlayer();
+function movesHTML(){
+  const ids=[...new Set(st.sel.flatMap(id=>byId(id).mv||[]))];
+  if(!ids.length)return"";
+  const ms=MV.filter(m=>ids.includes(m.id));
+  return `<div class="mvres"><h2>Move with it</h2><p class="sub">Qigong moves for ${esc(st.sel.map(byId).filter(x=>x.mv).map(x=>x.l.toLowerCase()).join(", "))}. Tap one to try it in the timer.</p><div class="moves">${ms.map(m=>`<button class="mv" data-go="${MV.indexOf(m)}">${fig(m,72,86)}<span><b>${esc(m.n)}</b><small>${esc(m.how)}</small></span></button>`).join("")}</div></div>`;
+}
+$("#res").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){jump(+b.dataset.go);$("#move").scrollIntoView()}});
 
 /* library */
 $("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh" style="font-size:16px;opacity:.7">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="temp">· ${TEMP[h.t]}</span><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
