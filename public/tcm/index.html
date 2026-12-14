@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herbal pantry finder</title>
+<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder. Type or tap symptoms like fatigue, insomnia or bloating, see which of ten common TCM pantry herbs traditionally match, and get a generated soup, congee or tea recipe with amounts and steps. Deep red apothecary look with an illustrated clay pot, herb library cards and safety notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;800&family=Noto+Sans:wght@400;600;700&family=Noto+Serif+SC:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#130c0b);--ink:light-dark(#1d1412,#f3ebe7);--mute:light-dark(#6b5a55,#b9a7a1);
+--red:#9e1b1b;--red2:light-dark(#7c1414,#5e0f0f);--gold:#eaa818;--jade:light-dark(#2e6a55,#6fbf9f);
+--panel:light-dark(#faf4f1,#201614);--line:light-dark(#ecdcd6,#3a2925);--chip:light-dark(#fff,#2a1d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif",Georgia,serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+.zh{font-family:"Noto Serif SC",serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{background:var(--red2);color:#fff;position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav b{font-family:"Noto Serif",serif;font-size:18px;margin-right:auto}
+nav a{color:#fff;text-decoration:none;opacity:.9;padding:8px 2px;font-size:15px}
+nav a:hover{opacity:1;text-decoration:underline}
+header{background:var(--red);color:#fff}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+header p{font-size:17px;max-width:34em;margin:14px 0 22px;color:#fbe9e4}
+#hero{width:100%;height:auto;display:block}
+.search{position:relative;max-width:560px}
+.search label{display:block;font-weight:700;margin-bottom:8px}
+.sbox{display:flex;background:#fff;border-radius:14px;padding:4px;box-shadow:0 10px 30px #0003}
+.sbox input{flex:1;border:0;background:transparent;padding:12px 12px;font-size:16px;color:#1d1412;min-height:48px;outline:none}
+.sbox button{background:var(--gold);color:#2a1700;border:0;border-radius:10px;padding:0 18px;font-weight:700;min-height:48px}
+#sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;color:#1d1412;border-radius:12px;box-shadow:0 14px 34px #0004;list-style:none;padding:6px;z-index:4}
+#sug[hidden]{display:none}
+#sug li{padding:11px 12px;border-radius:8px;cursor:pointer;min-height:44px}
+#sug li[aria-selected=true],#sug li:hover{background:#fbeee9}
+#sug small{color:#7a6762;margin-left:6px}
+.hint{font-size:14px;color:#f6d9d1;margin-top:10px}
+#picked{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:8px}
+.pk{background:#fff;color:var(--red);border:0;border-radius:999px;padding:8px 12px 8px 14px;font-weight:700;font-size:15px;min-height:40px;display:inline-flex;gap:8px;align-items:center}
+.pk span{font-size:18px;line-height:1}
+.quick{background:var(--panel);border-bottom:1px solid var(--line)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px;margin-top:16px}
+.groups h3{font-size:15px;font-family:"Noto Sans",sans-serif;font-weight:700;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.results .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.empty{grid-column:1/-1;text-align:center;padding:30px 10px;color:var(--mute)}
+.empty b{display:block;font-family:"Noto Serif",serif;font-size:24px;color:var(--ink);margin-bottom:6px}
+.rank{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:14px}
+.rank li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.rank .nm{font-weight:700}
+.rank .nm i{font-style:normal;font-weight:400;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:6px 0 4px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--red);border-radius:4px}
+.why{font-size:14px;color:var(--mute)}
+.flag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.f-c{background:#fde7c2;color:#7a4a00}.f-r{background:#d9efe6;color:#1f5442}.f-f{background:var(--line);color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px)}
+.card h2{margin-bottom:6px}
+.sub{color:var(--mute);font-size:15px;margin:0 0 16px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--chip);font-size:20px}
+.step output{min-width:6.5em;text-align:center;font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+.ing{list-style:none;padding:0;margin:0}
+.ing li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ing li b{white-space:nowrap}
+ol.steps{padding-left:22px;margin:0}
+ol.steps li{margin-bottom:10px}
+.note{font-size:14px;border-radius:12px;padding:10px 14px;margin-top:12px}
+.warn{background:light-dark(#fff3dc,#3a2a0e);border:1px solid light-dark(#f0cf88,#6b5020)}
+.info{background:light-dark(#eef6f2,#14271f);border:1px solid light-dark(#c4e0d3,#2b4b3d)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.tog{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-top:14px;cursor:pointer}
+.tog input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.lib{background:var(--red2);color:#fff}
+.lib .sub{color:#f1cfc7}
+.herbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:20px}
+.herb{background:light-dark(#fff,#1d1311);color:var(--ink);border-radius:16px;padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px}
+.herb svg{width:56px;height:56px}
+.herb h3{font-size:18px}
+.herb .en{color:var(--mute);font-size:14px;margin:2px 0 6px}
+.herb p{margin:0;font-size:15px}
+.herb .use{font-size:14px;color:var(--mute);margin-top:6px}
+.safety .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.safety .card p{margin:8px 0 0}
+.big{font-family:"Noto Serif",serif;font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--red);line-height:1}
+:root[data-theme=dark] .big{color:#ef6b5b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#ef6b5b}}
+footer{background:var(--red2);color:#f1cfc7;font-size:14px}
+footer p{margin:0 0 6px;max-width:70em}
+@media(max-width:820px){header .wrap,.results .wrap,.cols{grid-template-columns:minmax(0,1fr)}
+#hero{max-width:420px;margin:-6px auto 0;order:-1}header .wrap{gap:4px}}
+@media(max-width:600px){nav a{font-size:14px}nav b{width:100%}.step output{min-width:5.5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.steam{animation:rise 4s ease-in-out infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#recipe">Recipe</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
+
+<header class="band" id="find"><div class="wrap">
+  <div>
+    <h1>What's bothering you?</h1>
+    <p>Type how you feel. We match it to ten pantry herbs from Traditional Chinese Medicine and write you a soup, congee or tea.</p>
+    <form class="search" id="sf" autocomplete="off">
+      <label for="q">Search your symptoms</label>
+      <div class="sbox"><input id="q" type="search" placeholder="e.g. tired, can't sleep, bloated" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"><button type="submit">Add</button></div>
+      <ul id="sug" role="listbox" hidden></ul>
+      <div class="hint">Tip: type a full sentence like “tired and can't sleep”. Every symptom we recognise gets added.</div>
+    </form>
+    <div id="picked" aria-live="polite"></div>
+  </div>
+  <svg id="hero" viewBox="0 0 400 320" role="img" aria-label="A clay soup pot surrounded by goji berries, jujubes, lotus seeds, astragalus slices and a chrysanthemum flower">
+    <defs>
+      <linearGradient id="pot" x1="0" x2="1"><stop offset="0" stop-color="#5a2a17"/><stop offset="1" stop-color="#3a180c"/></linearGradient>
+      <linearGradient id="broth" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3c46a"/><stop offset="1" stop-color="#d9932c"/></linearGradient>
+    </defs>
+    <ellipse cx="200" cy="292" rx="170" ry="18" fill="#7c1414"/>
+    <path class="steam" d="M165 70c-12-18 12-26 0-46" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path class="steam" style="animation-delay:1.3s" d="M205 62c-12-18 12-26 0-46" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path class="steam" style="animation-delay:2.6s" d="M245 70c-12-18 12-26 0-46" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+    <path d="M78 120h244c0 90-40 160-122 160S78 210 78 120z" fill="url(#pot)"/>
+    <path d="M90 128h80c-6 60 6 110 30 140-70-6-104-70-110-140z" fill="#ffffff" opacity=".08"/>
+    <ellipse cx="200" cy="120" rx="128" ry="26" fill="#2b1108"/>
+    <ellipse cx="200" cy="122" rx="112" ry="19" fill="url(#broth)"/>
+    <circle cx="170" cy="118" r="9" fill="#7a1010"/><circle cx="225" cy="124" r="10" fill="#6b0f0f"/>
+    <ellipse cx="196" cy="114" rx="6" ry="4" fill="#d22d1e"/><ellipse cx="248" cy="116" rx="6" ry="4" fill="#d22d1e"/><ellipse cx="150" cy="126" rx="6" ry="4" fill="#d22d1e"/>
+    <circle cx="205" cy="128" r="5" fill="#f6ead2"/><circle cx="183" cy="129" r="5" fill="#f6ead2"/>
+    <path d="M60 128c-26 0-26 30 0 30" stroke="#3a180c" stroke-width="10" fill="none"/>
+    <path d="M340 128c26 0 26 30 0 30" stroke="#3a180c" stroke-width="10" fill="none"/>
+    <text x="200" y="215" text-anchor="middle" class="zh" font-size="44" fill="#eaa818" opacity=".9">药膳</text>
+    <g transform="translate(40 270)"><ellipse rx="22" ry="12" fill="#8a1717"/><ellipse rx="22" ry="12" fill="#b52a22" transform="translate(-2 -3) scale(.85)"/><path d="M-6 -12c4-6 10-6 12 0" stroke="#4a3a10" stroke-width="3" fill="none"/></g>
+    <g transform="translate(350 262)"><g fill="#f2c53d">
+      <ellipse rx="6" ry="20" transform="rotate(0)"/><ellipse rx="6" ry="20" transform="rotate(30)"/><ellipse rx="6" ry="20" transform="rotate(60)"/><ellipse rx="6" ry="20" transform="rotate(90)"/><ellipse rx="6" ry="20" transform="rotate(120)"/><ellipse rx="6" ry="20" transform="rotate(150)"/></g>
+      <circle r="8" fill="#d98b12"/></g>
+    <g fill="#e3302a"><ellipse cx="86" cy="290" rx="9" ry="5" transform="rotate(-20 86 290)"/><ellipse cx="104" cy="296" rx="9" ry="5" transform="rotate(15 104 296)"/><ellipse cx="300" cy="294" rx="9" ry="5" transform="rotate(-10 300 294)"/></g>
+    <g fill="#f6ead2" stroke="#d8c39a" stroke-width="2"><circle cx="122" cy="300" r="7"/><circle cx="138" cy="294" r="7"/><circle cx="278" cy="300" r="7"/></g>
+    <g fill="#efd9a0" stroke="#b9934a" stroke-width="2"><ellipse cx="318" cy="302" rx="16" ry="7"/><ellipse cx="320" cy="300" rx="7" ry="3" fill="none"/></g>
+  </svg>
+</div></header>
+
+<section class="band quick" aria-labelledby="qh"><div class="wrap">
+  <h2 id="qh">Or tap what fits</h2>
+  <div class="groups" id="groups"></div>
+</div></section>
+
+<section class="band results" id="recipe" aria-live="polite"><div class="wrap" id="res"></div></section>
+
+<section class="band lib" id="herbs"><div class="wrap">
+  <h2>The ten herbs</h2>
+  <p class="sub">Traditional TCM uses, as shown on screen in the source video. They aren't proven clinical effects.</p>
+  <div class="herbs" id="lib"></div>
+</div></section>
+
+<section class="band safety" id="safety"><div class="wrap">
+  <div class="card"><div class="big">Traditional, not clinical</div><p>These are traditional TCM uses, not proven effects. Astragalus and goji have the most research behind them, and it's still early-stage. Jujube, Chinese yam, lotus seed, Job's tears and fox nut are food-grade ingredients and low-risk in soups.</p></div>
+  <div class="card"><div class="big">Careful with dang gui</div><p>It can interact with blood thinners like warfarin and is generally avoided during pregnancy. Check with a doctor or pharmacist before taking it regularly. Use the toggle in the recipe card to leave it out.</p></div>
+  <div class="card"><div class="big">See a doctor when</div><p>Symptoms are severe, sudden, getting worse or lasting more than a couple of weeks. The same goes for chest pain, a racing heart with dizziness or fainting, a high fever, blood in your stool, or unexplained weight loss. If it's an emergency, call your local emergency number (911 in the US).</p></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Herbal pantry finder is a cooking guide. It isn't medical advice and doesn't diagnose or treat anything.</p>
+  <p>Amounts are typical home-cooking quantities, not prescriptions. Buy herbs from a reputable supplier.</p>
+</div></footer>
+
+<script>
+{
+const H={
+goji:{sh:"goji",n:"Gou Qi Zi",zh:"枸杞子",en:"Goji berries",c:"#d22d1e",act:"Builds blood and yin, moistens the lungs.",use:"Blurry or weak vision, eye support.",ev:"r",g:15,tg:8,tea:1,soup:1,cong:1,stage:"late",prep:"Rinse. Add in the last 10 minutes so they stay plump."},
+lotus:{sh:"lotus seed",n:"Lian Zi",zh:"莲子",en:"Lotus seeds",c:"#c9a86a",act:"Stops deficiency-type diarrhea, “stabilizes and binds”, calms the mind.",use:"Palpitations, irritability, insomnia.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Soak 1 hour. Pick out any green cores, which taste bitter."},
+jujube:{sh:"jujube",n:"Da Zao",zh:"大枣",en:"Jujubes (red dates)",c:"#7a1010",act:"Builds qi and blood, aids digestion, calms the mind.",use:"Fatigue, restlessness, low appetite.",ev:"f",u:"dates",q:6,tq:4,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse, slit or tear open, and remove the pits."},
+danggui:{sh:"dang gui",n:"Dang Gui",zh:"当归",en:"“Female ginseng”",c:"#8a5a2b",act:"Builds and moves blood.",use:"Period pain, irregular periods, pain from “blood stasis”.",ev:"c",g:6,tg:3,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse 2–3 thin slices. Remove before serving."},
+yam:{sh:"Chinese yam",n:"Shan Yao",zh:"山药",en:"Chinese yam",c:"#b8a27a",act:"Builds qi and yin, supports digestion, lungs and kidneys.",use:"Chronic fatigue, weak digestion, feeling depleted.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Rinse dried slices. For fresh yam, use about 150 g peeled chunks."},
+astragalus:{sh:"astragalus",n:"Huang Qi",zh:"黄芪",en:"Astragalus root",c:"#c7962e",act:"Builds qi, blood and yin, strengthens digestion.",use:"Immunity, recovery after illness.",ev:"r",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse the slices. They're woody, so remove them before serving."},
+foxnut:{sh:"fox nut",n:"Qian Shi",zh:"芡实",en:"Fox nut (“water ginseng”)",c:"#a8564a",act:"Benefits the kidneys, “secures essence”.",use:"Chronic loose stools, vaginal discharge. Common in soups and porridges.",ev:"f",g:30,tea:0,soup:1,cong:1,stage:"early",prep:"Soak 1 hour."},
+coix:{sh:"Job's tears",n:"Yi Yi Ren",zh:"薏苡仁",en:"Job's tears (coix seed)",c:"#9c9a8a",act:"“Drains damp.”",use:"Swelling, joint stiffness, digestion, damp skin.",ev:"f",g:30,tg:15,tea:1,soup:1,cong:1,stage:"early",prep:"Soak 1 hour, or dry-toast in a pan for a nuttier, gentler flavor."},
+chrys:{sh:"chrysanthemum",n:"Ju Hua",zh:"菊花",en:"Chrysanthemum",c:"#e0a91a",act:"“Clears heat.”",use:"Colds with heat signs, eye strain, excess-type headaches.",ev:"f",tg:5,tea:1,soup:0,cong:0,stage:"steep",prep:"Steep, don't boil. About 8 dried flowers."},
+poria:{sh:"poria",n:"Fu Ling",zh:"茯苓",en:"Poria mushroom",c:"#8b8178",act:"Drains excess fluid, supports digestion, calms the mind.",use:"Water retention, bloating, insomnia, mild anxiety.",ev:"f",g:15,tg:10,tea:1,soup:1,cong:1,stage:"early",prep:"Rinse the dried slices."}
+};
+const EV={r:["Some early research","f-r"],c:["Use with caution","f-c"],f:["Food-grade","f-f"]};
+const CAT={sleep:"Sleep & mind",energy:"Energy & recovery",dig:"Digestion",fluid:"Fluids, joints & skin",wom:"Women's health",eye:"Eyes, head & colds"};
+const PRE={sleep:"Calm-night",energy:"Restoring",dig:"Gentle-belly",fluid:"Damp-clearing",wom:"Warming",eye:"Bright-eye"};
+const S=[
+{id:"fatigue",l:"Fatigue",cat:"energy",syn:["tired","fatigue","exhausted","low energy","no energy","sluggish","drained","worn out","lethargic"],h:{yam:3,astragalus:3,jujube:2,goji:1}},
+{id:"depleted",l:"Feeling depleted",cat:"energy",syn:["depleted","burnout","burned out","burnt out","run down","weak"],h:{yam:3,astragalus:2,jujube:1,goji:1}},
+{id:"immunity",l:"Getting sick often",cat:"energy",syn:["immunity","immune","sick often","always sick","catch colds","get sick"],h:{astragalus:3}},
+{id:"recovery",l:"Recovering from illness",cat:"energy",syn:["recovery","recovering","after illness","after being sick","convalescing","after flu","after covid"],h:{astragalus:3,jujube:1,yam:1}},
+{id:"dryCough",l:"Dry cough or dry throat",cat:"energy",syn:["dry cough","dry throat","dry lungs"],h:{goji:2,yam:2}},
+{id:"insomnia",l:"Insomnia",cat:"sleep",syn:["insomnia","can't sleep","cant sleep","cannot sleep","trouble sleeping","poor sleep","waking up","sleepless","bad sleep"],h:{lotus:3,poria:2,jujube:2}},
+{id:"anxiety",l:"Mild anxiety",cat:"sleep",syn:["anxiety","anxious","worry","worried","nervous","stressed","stress","on edge"],h:{poria:3,lotus:1,jujube:1}},
+{id:"palp",l:"Palpitations",cat:"sleep",syn:["palpitation","racing heart","heart racing","fluttering","pounding heart"],h:{lotus:3},doc:"If palpitations are new, frequent, or come with chest pain, dizziness or fainting, get checked by a doctor first."},
+{id:"irrit",l:"Irritability",cat:"sleep",syn:["irritable","irritability","short temper","snappy","cranky","moody"],h:{lotus:3}},
+{id:"restless",l:"Restlessness",cat:"sleep",syn:["restless","fidgety","can't settle","unsettled"],h:{jujube:3,lotus:1}},
+{id:"appetite",l:"Low appetite",cat:"dig",syn:["appetite","not hungry","no appetite","poor appetite"],h:{jujube:3,yam:1,astragalus:1}},
+{id:"digest",l:"Weak digestion",cat:"dig",syn:["digestion","indigestion","weak stomach","upset stomach","stomach"],h:{yam:3,astragalus:2,poria:2,coix:1,jujube:1}},
+{id:"bloat",l:"Bloating",cat:"dig",syn:["bloat","bloated","bloating","gassy","full feeling"],h:{poria:3,coix:1}},
+{id:"loose",l:"Loose stools or diarrhea",cat:"dig",syn:["diarrhea","diarrhoea","loose stool","loose stools","runny stool","ibs"],h:{lotus:3,foxnut:3,yam:1},doc:"Blood in the stool, a fever, or diarrhea lasting more than a few days needs a doctor."},
+{id:"water",l:"Water retention",cat:"fluid",syn:["water retention","puffy","puffiness","retaining water","edema","oedema"],h:{poria:3,coix:3}},
+{id:"swell",l:"Swelling",cat:"fluid",syn:["swelling","swollen"],h:{coix:3,poria:2}},
+{id:"joint",l:"Joint stiffness",cat:"fluid",syn:["joint","stiff","stiffness","achy joints"],h:{coix:3}},
+{id:"skin",l:"Damp skin conditions",cat:"fluid",syn:["eczema","damp skin","oozing skin","rash","skin"],h:{coix:3}},
+{id:"discharge",l:"Vaginal discharge",cat:"wom",syn:["discharge","vaginal discharge"],h:{foxnut:3}},
+{id:"period",l:"Period pain",cat:"wom",syn:["period pain","cramps","cramping","menstrual pain","painful period","dysmenorrhea"],h:{danggui:3}},
+{id:"irregular",l:"Irregular periods",cat:"wom",syn:["irregular period","irregular periods","irregular cycle","late period"],h:{danggui:3}},
+{id:"stasis",l:"Pain from “blood stasis”",cat:"wom",syn:["blood stasis","stabbing pain","fixed pain"],h:{danggui:3}},
+{id:"vision",l:"Blurry or weak vision",cat:"eye",syn:["blurry","blurred","vision","weak eyes","poor eyesight"],h:{goji:3}},
+{id:"eyestrain",l:"Eye strain",cat:"eye",syn:["eye strain","tired eyes","screen","dry eyes","sore eyes","red eyes"],h:{chrys:3,goji:2}},
+{id:"headache",l:"Headache",cat:"eye",syn:["headache","head ache","migraine","head pain"],h:{chrys:3},doc:"A sudden, severe headache, or one with a stiff neck, confusion or vision loss, is an emergency."},
+{id:"hotcold",l:"Cold with heat signs",cat:"eye",syn:["sore throat","fever","feeling hot","hot cold","heat","flushed","cold"],h:{chrys:3},doc:"A high fever, or one lasting more than 3 days, needs a doctor."}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("tcm-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("tcm-"+k,JSON.stringify(v))}catch(e){}}};
+const st={sel:store.get("sel",["fatigue","insomnia"]),fmt:store.get("fmt",null),srv:store.get("srv",3),noDG:store.get("noDG",false)};
+st.sel=st.sel.filter(id=>S.some(s=>s.id===id));
+const save=()=>{store.set("sel",st.sel);store.set("fmt",st.fmt);store.set("srv",st.srv);store.set("noDG",st.noDG)};
+const byId=id=>S.find(s=>s.id===id);
+
+function icon(k,sz){const c=H[k].c;return `<svg viewBox="0 0 56 56" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="${c}"/><text x="28" y="37" text-anchor="middle" class="zh" font-size="24" fill="#fff">${H[k].zh[0]}</text></svg>`}
+
+/* quick chips */
+function drawGroups(){
+  $("#groups").innerHTML=Object.keys(CAT).map(c=>`<div><h3>${CAT[c]}</h3><div class="chips">${S.filter(s=>s.cat===c).map(s=>`<button class="chip" data-id="${s.id}" aria-pressed="${st.sel.includes(s.id)}">${esc(s.l)}</button>`).join("")}</div></div>`).join("");
+}
+function drawPicked(){
+  $("#picked").innerHTML=st.sel.map(id=>`<button class="pk" data-rm="${id}" aria-label="Remove ${esc(byId(id).l)}">${esc(byId(id).l)}<span aria-hidden="true">×</span></button>`).join("");
+}
+function toggle(id,on){
+  const has=st.sel.includes(id);
+  if(on===undefined)on=!has;
+  if(on&&!has)st.sel.push(id);
+  if(!on&&has)st.sel=st.sel.filter(x=>x!==id);
+}
+
+/* search */
+const norm=t=>t.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g," ").trim();
+function match(q){
+  q=norm(q);if(!q)return[];
+  return S.map(s=>{const terms=[s.l.toLowerCase(),...s.syn];let best=0;for(const t of terms){if(t.startsWith(q))best=Math.max(best,3);else if(t.includes(q))best=Math.max(best,2);else if(q.includes(t))best=Math.max(best,1)}return{s,best}}).filter(x=>x.best).sort((a,b)=>b.best-a.best).slice(0,6).map(x=>x.s);
+}
+function parse(text){
+  const t=" "+norm(text)+" ";
+  return S.filter(s=>[s.l.toLowerCase(),...s.syn].some(w=>t.includes(w)));
+}
+let act=-1,cur=[];
+function drawSug(){
+  const q=$("#q").value;cur=match(q);act=cur.length?0:-1;
+  const ul=$("#sug");
+  if(!q.trim()){ul.hidden=true;$("#q").setAttribute("aria-expanded","false");return}
+  ul.innerHTML=cur.length?cur.map((s,i)=>`<li role="option" id="o${i}" data-id="${s.id}" aria-selected="${i===act}">${esc(s.l)}<small>${CAT[s.cat]}</small></li>`).join(""):`<li role="option" aria-disabled="true">No match yet. Try words like tired, bloated or headache.</li>`;
+  ul.hidden=false;$("#q").setAttribute("aria-expanded","true");
+}
+function hl(){[...$("#sug").children].forEach((li,i)=>li.setAttribute("aria-selected",i===act))}
+function commit(){
+  const q=$("#q").value;
+  let found=parse(q);
+  if(!found.length&&act>=0&&cur[act])found=[cur[act]];
+  if(!found.length&&cur[0])found=[cur[0]];
+  found.forEach(s=>toggle(s.id,true));
+  $("#q").value="";$("#sug").hidden=true;$("#q").setAttribute("aria-expanded","false");
+  if(found.length)update(true);
+}
+
+/* scoring + recipe */
+function score(){
+  const sc={},why={};
+  for(const id of st.sel){const s=byId(id);for(const k in s.h){if(k==="danggui"&&st.noDG)continue;sc[k]=(sc[k]||0)+s.h[k];(why[k]=why[k]||[]).push(s.l)}}
+  return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(k=>({k,v:sc[k],why:why[k]}));
+}
+function autoFmt(rank){
+  const top=rank.slice(0,3).map(r=>r.k);
+  if(top[0]==="chrys"||(top.includes("chrys")&&rank.length<=3))return"tea";
+  if(st.sel.some(id=>["loose","digest","appetite","bloat"].includes(id)))return"cong";
+  return"soup";
+}
+const FN={soup:"soup",cong:"congee",tea:"tea"};
+function recipe(rank,fmt){
+  const ok=rank.filter(r=>H[r.k][fmt]);
+  const drop=rank.filter(r=>!H[r.k][fmt]).map(r=>r.k);
+  const use=ok.slice(0,5).map(r=>r.k);
+  const f=st.srv/3;
+  const amt=k=>{const h=H[k];if(h.u)return Math.max(1,Math.round((fmt==="tea"?h.tq:h.q)*f))+" "+h.u;return Math.max(1,Math.round((fmt==="tea"?(h.tg||h.g):h.g)*f))+" g"};
+  const cats={};st.sel.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
+  const topCat=Object.keys(cats).sort((a,b)=>cats[b]-cats[a])[0];
+  const nm=use.slice(0,2).map(k=>H[k].sh).join(" & ");
+  const title=`${PRE[topCat]||"Nourishing"} ${nm} ${FN[fmt]}`;
+  const ing=use.map(k=>[`${H[k].n} · ${H[k].en}`,amt(k)]);
+  const water=fmt==="tea"?Math.round(3*f*10)/10:fmt==="cong"?Math.round(7*f*10)/10:Math.round(8*f*10)/10;
+  if(fmt==="soup"){ing.push(["Chicken thighs or pork ribs (or 8 dried shiitake for vegetarian)",Math.round(450*f)+" g"]);ing.push(["Fresh ginger","2 slices"]);ing.push(["Water",water+" cups"]);ing.push(["Salt","to taste"])}
+  if(fmt==="cong"){ing.push(["Jasmine rice, rinsed",Math.round(100*f)+" g"]);ing.push(["Water",water+" cups"]);ing.push(["Salt, or a little rock sugar for sweet","to taste"])}
+  if(fmt==="tea"){ing.push(["Water",water+" cups"]);ing.push(["Honey (optional)","to taste"])}
+  const soak=use.filter(k=>["lotus","foxnut","coix"].includes(k)).map(k=>H[k].en.replace(/ \(.*\)/,""));
+  const early=use.filter(k=>H[k].stage==="early").map(k=>H[k].n);
+  const late=use.filter(k=>H[k].stage==="late").map(k=>H[k].n);
+  const steep=use.filter(k=>H[k].stage==="steep").map(k=>H[k].n);
+  const woody=use.filter(k=>["astragalus","danggui"].includes(k)).map(k=>H[k].n);
+  const L=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a.at(-1):a[0];
+  const st2=[];
+  st2.push("Rinse all the herbs."+(soak.length?` Soak the ${L(soak).toLowerCase()} for 1 hour, then drain.`:"")+(use.includes("jujube")?" Slit the jujubes and remove the pits.":""));
+  if(fmt==="soup"){
+    st2.push("Blanch the meat in boiling water for 3 minutes, then drain and rinse. This keeps the broth clear. Skip this step for shiitake.");
+    st2.push(`Put the meat, ginger${early.length?", "+L(early):""} and water in a pot. Bring to a boil, then cover and simmer gently for 1½ hours.`);
+    if(late.length)st2.push(`Add the ${L(late)} for the last 10 minutes.`);
+    st2.push((woody.length?`Remove the ${L(woody)} slices. `:"")+"Season with salt and serve hot.");
+  }
+  if(fmt==="cong"){
+    st2.push(`Combine the rice, water${early.length?" and "+L(early):""} in a heavy pot. Bring to a boil, then simmer uncovered on low for 60–75 minutes. Stir often, until thick and creamy.`);
+    if(late.length)st2.push(`Stir in the ${L(late)} for the last 10 minutes.`);
+    st2.push((woody.length?`Fish out the ${L(woody)} slices. `:"")+"Season with a pinch of salt, or a little rock sugar for a sweet version.");
+  }
+  if(fmt==="tea"){
+    const sim=use.filter(k=>H[k].stage==="early").map(k=>H[k].n);
+    if(sim.length)st2.push(`Simmer the ${L(sim)} in the water for 20 minutes.`);
+    else st2.push("Bring the water to a boil, then let it cool for 1 minute.");
+    const s2=[...steep,...late];
+    if(s2.length)st2.push(`Turn off the heat. Add the ${L(s2)} and steep, covered, for 5–10 minutes.`);
+    st2.push("Strain and drink warm. Sweeten with honey if you like. You can re-steep it once.");
+  }
+  return{title,ing,steps:st2,drop,use};
+}
+
+function update(scroll){
+  save();drawGroups();drawPicked();
+  const res=$("#res");
+  if(!st.sel.length){res.innerHTML=`<div class="empty"><b>Pick a symptom to start</b>Search above or tap a chip, and your herbs and recipe will appear here.</div>`;return}
+  const rank=score();
+  if(!rank.length){res.innerHTML=`<div class="empty"><b>Nothing left to cook with</b>Dang gui is the only match for these symptoms, and you've chosen to leave it out. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`;return}
+  const fmt=st.fmt||autoFmt(rank);
+  const r=recipe(rank,fmt);
+  const max=rank[0].v;
+  const docs=st.sel.map(byId).filter(s=>s.doc);
+  const dropTxt=r.drop.length?`<div class="note info">${r.drop.map(k=>H[k].n).join(", ")} ${r.drop.length>1?"don't":"doesn't"} suit a ${FN[fmt]}. ${fmt==="tea"?"Switch to Soup or Congee":"Switch to Tea"} to include ${r.drop.length>1?"them":"it"}.</div>`:"";
+  const dg=r.use.includes("danggui")?`<div class="note warn"><b>Dang gui:</b> it can interact with blood thinners like warfarin and is generally avoided in pregnancy. Check with a doctor or pharmacist before taking it regularly.</div>`:"";
+  res.innerHTML=`
+  <div>
+    <h2>Your herbs</h2>
+    <p class="sub">Ranked by how many of your symptoms each one traditionally addresses.</p>
+    <ol class="rank">${rank.map(x=>{const h=H[x.k];return `<li>${icon(x.k,40)}<div><div class="nm">${h.n} <i>${esc(h.en)}</i><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><div class="bar"><span style="width:${Math.round(x.v/max*100)}%"></span></div><div class="why">For ${esc(x.why.join(", ").toLowerCase())}</div></div></li>`}).join("")}</ol>
+    ${docs.map(s=>`<div class="note warn">${esc(s.doc)}</div>`).join("")}
+  </div>
+  <div class="card">
+    <h2>${esc(r.title[0].toUpperCase()+r.title.slice(1))}</h2>
+    <p class="sub">Made with your top ${r.use.length} herb${r.use.length>1?"s":""}. ${fmt==="tea"?"About 25 minutes.":fmt==="cong"?"About 1½ hours, mostly simmering.":"About 2 hours, mostly simmering."}</p>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Recipe type">${["soup","cong","tea"].map(f=>`<button data-fmt="${f}" aria-pressed="${f===fmt}">${FN[f][0].toUpperCase()+FN[f].slice(1)}</button>`).join("")}</div>
+      <div class="step"><button id="sm" aria-label="Fewer servings">−</button><output id="sv">${st.srv} serving${st.srv>1?"s":""}</output><button id="sp" aria-label="More servings">+</button></div>
+    </div>
+    <div class="cols">
+      <div><h3>Ingredients</h3><ul class="ing">${r.ing.map(([a,b])=>`<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join("")}</ul></div>
+      <div><h3>Method</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
+    </div>
+    ${dropTxt}${dg}
+    <label class="tog"><input type="checkbox" id="nodg" ${st.noDG?"checked":""}> <span>I'm pregnant or take blood thinners, so leave dang gui out.</span></label>
+    <div class="row"><button class="btn" id="copy">Copy recipe</button><button class="btn alt" id="clr">Clear symptoms</button><span id="cmsg" class="why" role="status"></span></div>
+    <p class="why" style="margin-top:14px">Amounts are typical home-cooking quantities, not a prescription.</p>
+  </div>`;
+  res._r=r;
+  if(scroll)document.getElementById("recipe").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+
+/* library */
+$("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh" style="font-size:16px;opacity:.7">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
+
+/* events */
+$("#q").addEventListener("input",drawSug);
+$("#q").addEventListener("keydown",e=>{
+  if($("#sug").hidden||!cur.length)return;
+  if(e.key==="ArrowDown"){act=(act+1)%cur.length;hl();e.preventDefault()}
+  else if(e.key==="ArrowUp"){act=(act-1+cur.length)%cur.length;hl();e.preventDefault()}
+  else if(e.key==="Escape"){$("#sug").hidden=true}
+});
+$("#sf").addEventListener("submit",e=>{e.preventDefault();commit()});
+$("#sug").addEventListener("mousedown",e=>e.preventDefault());
+$("#sug").addEventListener("click",e=>{const li=e.target.closest("li[data-id]");if(!li)return;toggle(li.dataset.id,true);$("#q").value="";$("#sug").hidden=true;update(true)});
+$("#q").addEventListener("blur",()=>setTimeout(()=>{$("#sug").hidden=true},150));
+$("#groups").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;toggle(b.dataset.id);update(false)});
+$("#picked").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;toggle(b.dataset.rm,false);update(false)});
+$("#res").addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.fmt){st.fmt=t.dataset.fmt;update(false)}
+  else if(t.id==="sm"){st.srv=Math.max(1,st.srv-1);update(false)}
+  else if(t.id==="sp"){st.srv=Math.min(8,st.srv+1);update(false)}
+  else if(t.id==="clr"){st.sel=[];st.fmt=null;update(false)}
+  else if(t.id==="copy"){
+    const r=$("#res")._r;
+    const txt=`${r.title}\n\nIngredients\n${r.ing.map(([a,b])=>`- ${a}: ${b}`).join("\n")}\n\nMethod\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join("\n")}\n\nTraditional TCM uses, not medical advice.${r.use.includes("danggui")?" Dang gui can interact with blood thinners and is generally avoided in pregnancy.":""}`;
+    try{await navigator.clipboard.writeText(txt);$("#cmsg").textContent="Copied."}catch(err){$("#cmsg").textContent="Couldn't copy here. Select the text and copy it instead."}
+  }
+});
+$("#res").addEventListener("change",e=>{if(e.target.id==="nodg"){st.noDG=e.target.checked;update(false)}});
+update(false);
+}
+</script>
+</body>
+</html>
