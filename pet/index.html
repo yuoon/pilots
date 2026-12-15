@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Our pet</title>
-<meta name="claude:search" content="A shared digital pet that friends take care of together, like a Tamagotchi or virtual pet. Everyone who opens the page sees the same little creature and can feed it, play with it, put it to bed or give it a bath. Its needs drop over real time, and a care log shows who looked after it last.">
+<title>Our bunny</title>
+<meta name="claude:search" content="A shared digital pet that friends take care of together, like a Tamagotchi or virtual pet. Everyone who opens the page sees the same bunny and can feed it, play with it, put it to bed or give it a bath. It is a fluffy lop-eared bunny that can be dressed up as a blueberry, a carrot, a clown or in glasses. Its needs drop over real time, and a care log shows who looked after it last.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ h2{font-size:20px;font-weight:600;margin-bottom:8px}
 .sleep #pet .body{animation:breathe 3.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-8px) scaleY(1.03)}}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.95)}}
-.bubble{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 14px;font-weight:800;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.bubble{position:absolute;top:14px;left:14px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 14px;font-weight:800;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
 .fx{position:absolute;pointer-events:none;font-size:28px;animation:rise 1.4s ease-out forwards}
 @keyframes rise{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-120px) scale(1.2)}}
 .stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6b0;opacity:0;transition:opacity .6s}
@@ -46,6 +46,10 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--pink);color:#fff;min-height:52px;padding:0 22px;flex-direction:row;font-size:18px}
+.wardrobe{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 18px 14px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:44px;flex-direction:row;padding:0 14px;border-radius:22px;font-size:14px;box-shadow:0 3px 0 var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 .note{padding:0 18px 14px;color:var(--soft);font-size:14px;font-weight:700;min-height:1.5em}
 section{margin-top:22px}
 ol,ul{list-style:none;margin:0;padding:0}
@@ -70,7 +74,7 @@ input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--l
 <main>
   <div class="top">
     <div>
-      <h1 id="title">Our pet</h1>
+      <h1 id="title">Our bunny</h1>
       <div class="meta" id="meta">Waking up…</div>
     </div>
     <button class="rename" id="renameBtn" hidden>Rename</button>
@@ -82,22 +86,27 @@ input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--l
       <div class="floor"></div>
       <svg id="pet" viewBox="0 0 200 190" aria-hidden="true">
         <defs>
-          <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
-          <radialGradient id="blush"><stop offset="0" stop-color="#f7a8c0" stop-opacity=".9"/><stop offset="1" stop-color="#f7a8c0" stop-opacity="0"/></radialGradient>
+          <filter id="fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+          <radialGradient id="shade" cx=".42" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
+          <radialGradient id="blush"><stop offset="0" stop-color="#f59aa8" stop-opacity=".85"/><stop offset="1" stop-color="#f59aa8" stop-opacity="0"/></radialGradient>
+          <path id="bun" d="M100 20 C152 20 174 60 174 102 C174 128 166 144 162 160 L164 196 L36 196 L38 160 C34 144 26 128 26 102 C26 60 48 20 100 20Z"/>
+          <path id="ear" d="M58 50 C34 58 20 96 24 130 C26 148 46 152 50 136 C56 110 62 82 72 56Z"/>
         </defs>
-        <ellipse cx="100" cy="186" rx="74" ry="6" fill="rgba(0,0,0,.16)"/>
+        <ellipse cx="100" cy="188" rx="70" ry="6" fill="rgba(0,0,0,.16)"/>
         <g class="body">
-          <path d="M86 30 L116 30 Q120 31 124 36 L142 56 Q147 60 147 64 Q153 67 153 77 L153 92 Q155 96 159 100 Q177 120 182 150 Q186 172 184 186 L16 186 Q14 172 18 150 Q24 120 43 100 Q47 96 49 92 L49 77 Q49 67 57 63 Q57 57 61 53 L78 36 Q82 31 86 30 Z" fill="#fffdfb" stroke="#111" stroke-width="3.5" stroke-linejoin="round" filter="url(#wob)"/>
-          <ellipse cx="66" cy="82" rx="15" ry="12" fill="url(#blush)" id="blushL"/>
-          <ellipse cx="138" cy="82" rx="15" ry="12" fill="url(#blush)" id="blushR"/>
-          <path d="M106 72 Q112 72 115 82 Q116 87 108 87 L102 87 Q96 87 98 81 Q101 72 106 72Z" fill="#f2a0b8"/>
-          <g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob)">
-            <path d="M98 84 q3 5 7 3 M111 87 q4 0 6 -5"/>
-            <g id="eyes"></g>
-            <g id="mouth"></g>
-            <path d="M97 128 q3 -5 8 -3 q2 3 -3 4 q-3 1 -4 3"/>
+          <g filter="url(#fur)">
+            <use href="#bun" id="furBody" fill="#f6f1ec"/>
+            <use href="#bun" fill="url(#shade)"/>
+            <use href="#ear" class="ear" fill="#dcc5b2"/>
+            <use href="#ear" class="ear" fill="#dcc5b2" transform="translate(200 0) scale(-1 1)"/>
           </g>
+          <ellipse cx="64" cy="118" rx="15" ry="11" fill="url(#blush)" id="blushL"/>
+          <ellipse cx="136" cy="118" rx="15" ry="11" fill="url(#blush)" id="blushR"/>
+          <g id="paint"></g>
+          <g id="eyes"></g>
+          <g id="mouth" fill="none" stroke="#b07f86" stroke-width="2.2" stroke-linecap="round"></g>
           <g id="dirt"></g>
+          <g id="outfit"></g>
         </g>
         <g id="extra"></g>
       </svg>
@@ -105,18 +114,19 @@ input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--l
     </div>
 
     <div id="hatch" class="hatch" hidden>
-      <h2>Hatch your pet</h2>
+      <h2>Adopt your bunny</h2>
       <p style="margin:0">Give it a name. Everyone who opens this page shares the same pet.</p>
       <form class="row" id="hatchForm">
         <label for="petName" class="sr">Pet name</label>
         <input id="petName" maxlength="20" placeholder="Name" autocomplete="off" required>
-        <button class="primary" type="submit">Hatch</button>
+        <button class="primary" type="submit">Adopt</button>
       </form>
     </div>
 
     <div id="care" hidden>
       <div class="stats" id="stats"></div>
       <div class="acts" id="acts"></div>
+      <div class="wardrobe"><span>Outfit</span><div id="outfits" class="chips"></div></div>
       <div class="note" id="note"></div>
     </div>
   </div>
@@ -196,38 +206,59 @@ function mood(s){
   if (low.includes('energy')) return {face:'tired', say:'So… sleepy…'};
   if (low.includes('clean')) return {face:'meh', say:'I feel a bit stinky'};
   if (low.includes('fun')) return {face:'sad', say:'Will someone play with me?'};
-  if (avg > 75) return {face:'happy', say:'Life is good!'};
-  if (avg > 50) return {face:'ok', say:'Hmph. Acceptable.'};
+  if (avg > 75) return {face:'happy', say:'*happy binky*'};
+  if (avg > 50) return {face:'ok', say:'*stares politely*'};
   return {face:'meh', say:'Could use some attention'};
 }
 
 // ---------- drawing ----------
+const OUTFITS = [
+  {k:'none', label:'Just bun', fur:'#f6f1ec', ear:'#dcc5b2', as:'their usual self'},
+  {k:'blueberry', label:'Blueberry', fur:'#7584c8', ear:'#6271b6', as:'a blueberry'},
+  {k:'carrot', label:'Carrot', fur:'#f28b3e', ear:'#e0772c', as:'a carrot'},
+  {k:'clown', label:'Clown', fur:'#f6f1ec', ear:'#dcc5b2', as:'a clown'},
+  {k:'specs', label:'Specs', fur:'#f6f1ec', ear:'#dcc5b2', as:'a scholar'}
+];
+const OUTFIT_ART = {
+  blueberry:'<path d="M100 8 l7 10 l12 -3 l-4 11 l10 6 l-12 3 l-1 12 l-12 -7 l-12 7 l-1 -12 l-12 -3 l10 -6 l-4 -11 l12 3z" fill="#3d3f7a"/><circle cx="100" cy="25" r="4" fill="#9a9a5a"/>',
+  carrot:'<path d="M100 26 C92 12 84 6 76 8 C84 14 92 20 98 28Z M100 26 C100 10 104 2 110 0 C108 10 104 18 102 28Z M102 27 C112 14 122 10 128 14 C120 18 112 22 104 29Z" fill="#6c9a3c"/>',
+  clown:'<path d="M112 30 L138 -6 L150 24Z" fill="#fff8ee" stroke="#e7dccd" stroke-width="1.5"/><circle cx="130" cy="14" r="3.5" fill="#6d8fd6"/><circle cx="140" cy="8" r="3" fill="#f0c544"/><circle cx="138" cy="-8" r="9" fill="#e23b36"/><path d="M60 40 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0" fill="none" stroke="#e23b36" stroke-width="6" stroke-linecap="round"/><path d="M34 168 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 L166 196 L34 196Z" fill="#fff8ee"/><path d="M34 168 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0 q8 -12 16 0" fill="none" stroke="#e23b36" stroke-width="3.5"/><circle cx="60" cy="184" r="5" fill="#6d8fd6"/><circle cx="140" cy="184" r="5" fill="#f0c544"/><path d="M100 160 L80 150 Q74 160 80 170Z M100 160 L120 150 Q126 160 120 170Z" fill="#e23b36"/><circle cx="100" cy="160" r="5" fill="#c82d29"/><circle cx="100" cy="114" r="8" fill="#e23b36"/><circle cx="97" cy="111" r="2.5" fill="#fff" opacity=".6"/>',
+  specs:'<g fill="none" stroke="#8a7f74" stroke-width="2"><rect x="56" y="84" width="38" height="26" rx="10"/><rect x="106" y="84" width="38" height="26" rx="10"/><path d="M94 94 q6 -5 12 0 M56 92 L36 88 M144 92 L164 88"/></g>'
+};
+function thought(inner){
+  return '<g transform="translate(138 -6)"><circle cx="-8" cy="40" r="3" fill="#fff" stroke="#bbb" stroke-width="1.5"/><circle cx="-2" cy="30" r="5" fill="#fff" stroke="#bbb" stroke-width="1.5"/>' +
+    '<path d="M8 22 a9 9 0 0 1 4 -16 a11 11 0 0 1 20 -4 a10 10 0 0 1 18 6 a9 9 0 0 1 -2 16 a10 10 0 0 1 -16 4 a11 11 0 0 1 -20 0 a8 8 0 0 1 -4 -6z" fill="#fff" stroke="#bbb" stroke-width="1.5"/>' + inner + '</g>';
+}
+const DREAM = '<ellipse cx="22" cy="12" rx="11" ry="8" fill="#f2ece6"/><ellipse cx="13" cy="10" rx="3" ry="7" fill="#dcc5b2" transform="rotate(20 13 10)"/><ellipse cx="31" cy="10" rx="3" ry="7" fill="#dcc5b2" transform="rotate(-20 31 10)"/><circle cx="22" cy="17" r="3" fill="#fff"/>';
+const CARROT = '<path d="M14 6 L34 14 L16 20Z" fill="#f28b3e"/><path d="M14 6 l-6 -4 M14 6 l-7 2 M15 6 l-3 -6" stroke="#6c9a3c" stroke-width="2.2" stroke-linecap="round"/>';
+
 function drawFace(m, s){
-  const lash = 'M66 55 l-4 -4 M72 58 l-1 -5 M79 58 l1 -5 M85 56 l3 -4';
-  const pupil = d => `<path d="${d}" fill="#111" stroke="none"/>`;
-  const L = {
-    happy: '<path d="M63 60 Q76 49 90 58"/><path d="M65 57 l-4 -3 M70 53 l-2 -4 M77 52 l0 -4"/>',
-    sleep: '<path d="M63 56 Q76 64 90 56"/><path d="M68 60 l-2 4 M75 62 l0 4 M82 61 l2 4"/>',
-    tired: '<path d="M62 58 Q75 62 90 57"/>' + pupil('M71 60 Q79 62 87 59 Q80 64 73 62Z') + '<path d="M68 67 q8 4 17 0" stroke="#999"/>',
-    sad:   '<path d="M62 59 Q76 55 90 49"/><path d="M66 58 l-3 -4 M74 56 l-1 -5"/>' + pupil('M70 58 Q80 56 88 52 Q86 60 76 62Z'),
-    meh:   '<path d="M62 57 L90 55"/>' + pupil('M70 57 L88 56 Q82 61 73 61Z')
-  }[m.face] || `<path d="M60 54 Q74 61 92 51" stroke-width="3.4"/><path d="${lash}"/>` + pupil('M67 57 Q78 62 89 54 Q86 66 76 65 Q69 63 67 57Z');
-  $('eyes').innerHTML = L + `<g transform="translate(200 0) scale(-1 1)">${L}</g>` +
-    (m.face === 'sad' ? '<path d="M138 66q4 9 0 13q-4-4 0-13" fill="#7cc8ff" stroke="none"/>' : '');
-  const lip = 'fill="#f2a0b8"';
-  $('mouth').innerHTML = {
-    happy: `<path d="M92 102 q10 10 20 0 q-10 3 -20 0z" ${lip}/>`,
-    sad:   `<path d="M94 108 q8 -7 16 0"/>`,
-    sleep: `<ellipse cx="102" cy="105" rx="3" ry="4" ${lip}/>`,
-    meh:   `<path d="M94 105 h16"/>`,
-    tired: `<path d="M94 106 q8 -3 16 0"/>`
-  }[m.face] || `<path d="M94 104 q4 -4 8 -1 q4 -3 8 1 q-8 6 -16 0z" ${lip}/><path d="M103 97 l1 3"/>`;
+  const o = OUTFITS.find(x => x.k === (pet && pet.outfit)) || OUTFITS[0];
+  $('furBody').setAttribute('fill', o.fur);
+  document.querySelectorAll('#pet .ear').forEach(e => e.setAttribute('fill', o.ear));
+  const eye = (x) => {
+    if (m.face === 'sleep') return `<path d="M${x-9} 98 q9 7 18 0" fill="none" stroke="#1a1414" stroke-width="3" stroke-linecap="round"/>`;
+    const r = m.face === 'happy' ? 10 : 9;
+    let g = `<ellipse cx="${x}" cy="98" rx="${r}" ry="${r+1}" fill="#1a1414"/><circle cx="${x-3}" cy="94" r="${m.face === 'happy' ? 3.4 : 2.6}" fill="#fff"/>`;
+    if (m.face === 'tired') g += `<path d="M${x-11} 98 h22 v-12 h-22z" fill="${o.fur}"/><path d="M${x-10} 98 h20" stroke="#1a1414" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (m.face === 'meh') g += `<path d="M${x-11} 94 h22 v-10 h-22z" fill="${o.fur}"/>`;
+    return g;
+  };
+  $('eyes').innerHTML = eye(76) + eye(124) + (m.face === 'sad' ? '<path d="M131 108q4 9 0 13q-4-4 0-13" fill="#7cc8ff"/>' : '');
+  $('paint').innerHTML = o.k === 'clown'
+    ? '<path d="M72 74 l4 9 l4 -9z M120 74 l4 9 l4 -9z M72 122 l4 -9 l4 9z M120 122 l4 -9 l4 9z" fill="#7a96d6"/>' : '';
+  $('mouth').innerHTML = '<path d="M94 113 Q100 111 106 113 Q101 119 100 119 Q99 119 94 113Z" fill="#e9a3a8" stroke="none"/><path d="M100 119 v5"/>' + {
+    happy:'<path d="M100 124 q-5 5 -9 1 M100 124 q5 5 9 1"/>',
+    sad:'<path d="M100 124 q-5 -2 -8 3 M100 124 q5 -2 8 3"/>',
+    sleep:'<path d="M100 124 q-3 2 -5 1 M100 124 q3 2 5 1"/>'
+  }[m.face] || '<path d="M100 124 q-4 3 -7 1 M100 124 q4 3 7 1"/>';
+  $('outfit').innerHTML = OUTFIT_ART[o.k] || '';
   $('dirt').innerHTML = s.clean < 40
-    ? '<circle cx="70" cy="142" r="6" fill="#8a6a4b" opacity=".5"/><circle cx="142" cy="128" r="5" fill="#8a6a4b" opacity=".5"/><circle cx="122" cy="166" r="7" fill="#8a6a4b" opacity=".5"/>' : '';
-  $('extra').innerHTML = s.asleep
-    ? '<text x="150" y="40" font-family="Fredoka" font-weight="700" font-size="26" fill="#fff6b0" stroke="#111" stroke-width="1.5">z</text><text x="170" y="18" font-family="Fredoka" font-weight="700" font-size="18" fill="#fff6b0" stroke="#111" stroke-width="1.5">z</text>'
-    : s.clean < 25 ? '<text x="22" y="64" font-size="20">🪰</text>' : '';
-  const blush = m.face === 'happy' || !m.face || m.face === 'ok' ? 1 : .45;
+    ? '<circle cx="62" cy="146" r="6" fill="#8a6a4b" opacity=".45"/><circle cx="146" cy="132" r="5" fill="#8a6a4b" opacity=".45"/><circle cx="122" cy="168" r="7" fill="#8a6a4b" opacity=".45"/>' : '';
+  $('extra').innerHTML = s.asleep ? thought(DREAM)
+    : s.food < 25 ? thought(CARROT)
+    : s.clean < 25 ? '<text x="18" y="70" font-size="20">🪰</text>' : '';
+  const blush = m.face === 'happy' || m.face === 'ok' || m.face === undefined || o.k === 'clown' ? 1 : .5;
   $('blushL').setAttribute('opacity', blush); $('blushR').setAttribute('opacity', blush);
 }
 
@@ -254,14 +285,14 @@ function render(){
   $('care').hidden = !pet;
   $('renameBtn').hidden = !pet || !canWrite;
   if (!pet){
-    $('title').textContent = 'Our pet';
-    $('meta').textContent = !loaded ? 'Waking up…' : canWrite ? 'An egg is waiting to hatch' : 'No pet here yet';
-    $('bubble').textContent = loaded ? '🥚 …wobble wobble' : '…';
+    $('title').textContent = 'Our bunny';
+    $('meta').textContent = !loaded ? 'Waking up…' : canWrite ? 'A bunny is waiting for a name' : 'No bunny here yet';
+    $('bubble').textContent = loaded ? '🥚 a bunny is waiting' : '…';
     $('pet').style.opacity = loaded ? .35 : .2;
     return;
   }
   $('pet').style.opacity = 1;
-  $('title').textContent = pet.name || 'Our pet';
+  $('title').textContent = pet.name || 'Our bunny';
   const days = Math.floor((Date.now() - (pet.born || Date.now())) / 864e5);
   $('meta').textContent = (days < 1 ? 'Born today' : `${days} day${days > 1 ? 's' : ''} old`) +
     (pet.by ? ` · last cared for by ${nm(pet.by)} ${ago(pet.at)}` : '');
@@ -280,9 +311,11 @@ function render(){
   }
   if (!canWrite) $('note').textContent = 'You can watch, but only people with Contributor access can care for it.';
 
+  const cur = pet.outfit || 'none';
+  document.querySelectorAll('#outfits button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.o === cur); b.disabled = busy || !canWrite; });
   const log = (pet.log || []).slice().reverse();
   $('log').innerHTML = log.length ? log.map(e =>
-    `<li><span><span class="who">${esc(nm(e.by))}</span> ${esc((ACTIONS.find(a => a.k === e.k) || {verb:'visited'}).verb)} ${esc(pet.name || 'the pet')}</span><time>${esc(ago(e.t))}</time></li>`).join('')
+    `<li><span><span class="who">${esc(nm(e.by))}</span> ${esc(logText(e))}</span><time>${esc(ago(e.t))}</time></li>`).join('')
     : '<li class="empty">Nothing yet.</li>';
 
   const top = carers.slice().sort((a, b) => b.n - a.n).slice(0, 8);
@@ -290,6 +323,12 @@ function render(){
   $('board').innerHTML = top.length ? top.map(c =>
     `<li><span>${esc(nm(c.id))}</span><div class="bar"><b style="width:${c.n / max * 100}%;background:var(--pink)"></b></div><span class="n">${esc(c.n)}</span></li>`).join('')
     : '<li class="empty">No one yet.</li>';
+}
+
+function logText(e){
+  const n = pet.name || 'the bunny';
+  if (e.k === 'outfit'){ const o = OUTFITS.find(x => x.k === e.o); return `dressed ${n} as ${o ? o.as : 'something'}`; }
+  return `${(ACTIONS.find(a => a.k === e.k) || {verb:'visited'}).verb} ${n}`;
 }
 
 function burst(ch){
@@ -312,7 +351,7 @@ async function act(k){
   const s = now(pet);
   const no = a.refuse && a.refuse(s);
   if (no){ $('bubble').textContent = no; return; }
-  const next = {name: pet.name, born: pet.born, at: Date.now(), by: me || null};
+  const next = {name: pet.name, born: pet.born, outfit: pet.outfit || 'none', at: Date.now(), by: me || null};
   for (const x of STATS) next[x.k] = clamp(s[x.k] + (a.d[x.k] || 0));
   next.sleepUntil = k === 'nap' ? Date.now() + 20 * 6e4 : (s.asleep ? pet.sleepUntil : 0);
   next.log = (pet.log || []).concat({k, by: me || null, t: Date.now()}).slice(-12);
@@ -335,6 +374,16 @@ $('acts').addEventListener('click', e => {
   if (b) act(b.dataset.k);
 });
 
+$('outfits').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-o]');
+  if (!b || !db || !pet || busy || (pet.outfit || 'none') === b.dataset.o) return;
+  busy = true;
+  const log = (pet.log || []).concat({k:'outfit', o:b.dataset.o, by: me || null, t: Date.now()}).slice(-12);
+  try { await db.doc('pet/main').update({outfit: b.dataset.o, log}); burst('✨'); }
+  catch(err){ if (err && err.code === 'invalid_argument') canWrite = false; else $('note').textContent = "Couldn't change outfits. Try again."; }
+  busy = false; render();
+});
+
 $('hatchForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('petName').value.trim().slice(0, 20);
@@ -342,7 +391,7 @@ $('hatchForm').addEventListener('submit', async e => {
   const t = Date.now();
   try {
     await db.doc('pet/main').set({name, born: t, at: t, by: me || null, food: 80, fun: 80, energy: 80, clean: 100, sleepUntil: 0, log: []});
-    burst('✨');
+    burst('🥕');
   } catch(err){
     if (err && err.code === 'invalid_argument'){ canWrite = false; render(); }
   }
@@ -365,6 +414,9 @@ $('renameBtn').addEventListener('click', () => {
 });
 
 // ---------- connect ----------
+$('outfits').innerHTML = OUTFITS.map(o =>
+  `<button type="button" data-o="${o.k}" aria-pressed="false">${o.label}</button>`).join('');
+
 render();
 setInterval(render, 30000);
 const timer = setTimeout(() => { if (!loaded) $('meta').textContent = "Can't reach the pet right now"; }, 10000);
