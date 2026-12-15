@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffd84d,#1d1640);--card:light-dark(#fff8dc,#2b2260);--ink:light-dark(#2a1b3d,#fbf3ff);--soft:light-dark(#6b5a3a,#c7bde8);
---pet:#ff8a65;--pet2:#e8683f;--blue:light-dark(#2346d8,#8fa4ff);--pink:#ff4f7b;--line:light-dark(#2a1b3d,#0d0a24);--track:light-dark(#f1e2a6,#3a2f7a)}
+--blue:light-dark(#2346d8,#8fa4ff);--pink:#ff4f7b;--line:light-dark(#2a1b3d,#0d0a24);--track:light-dark(#f1e2a6,#3a2f7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -24,7 +24,7 @@ h2{font-size:20px;font-weight:600;margin-bottom:8px}
 .stage{position:relative;height:clamp(230px,48vh,320px);background:light-dark(#bfe7ff,#120e33);border-bottom:3px solid var(--line);overflow:hidden}
 .stage.night{background:#120e33}
 .floor{position:absolute;left:0;right:0;bottom:0;height:28%;background:light-dark(#ffb35c,#3b2f86);border-top:3px solid var(--line)}
-#pet{position:absolute;left:50%;bottom:12%;width:min(56%,220px);transform:translateX(-50%);overflow:visible}
+#pet{position:absolute;left:50%;bottom:6%;width:min(64%,250px);transform:translateX(-50%);overflow:visible}
 #pet .body{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
 .sleep #pet .body{animation:breathe 3.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-8px) scaleY(1.03)}}
@@ -81,16 +81,22 @@ input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--l
       <div class="stars" id="stars"></div>
       <div class="floor"></div>
       <svg id="pet" viewBox="0 0 200 190" aria-hidden="true">
-        <ellipse cx="100" cy="182" rx="62" ry="8" fill="rgba(0,0,0,.18)"/>
+        <defs>
+          <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+          <radialGradient id="blush"><stop offset="0" stop-color="#f7a8c0" stop-opacity=".9"/><stop offset="1" stop-color="#f7a8c0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="100" cy="186" rx="74" ry="6" fill="rgba(0,0,0,.16)"/>
         <g class="body">
-          <path d="M40 60 L52 18 L74 46 Z" fill="var(--pet2)" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M160 60 L148 18 L126 46 Z" fill="var(--pet2)" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
-          <path d="M100 36c52 0 78 38 78 82 0 40-30 62-78 62s-78-22-78-62c0-44 26-82 78-82z" fill="var(--pet)" stroke="#2a1b3d" stroke-width="5"/>
-          <ellipse cx="100" cy="142" rx="40" ry="28" fill="#ffd2bf"/>
-          <ellipse cx="58" cy="122" rx="12" ry="7" fill="#ff5f7e" opacity=".55" id="blushL"/>
-          <ellipse cx="142" cy="122" rx="12" ry="7" fill="#ff5f7e" opacity=".55" id="blushR"/>
-          <g id="eyes"></g>
-          <path id="mouth" fill="none" stroke="#2a1b3d" stroke-width="5" stroke-linecap="round"/>
+          <path d="M86 30 L116 30 Q120 31 124 36 L142 56 Q147 60 147 64 Q153 67 153 77 L153 92 Q155 96 159 100 Q177 120 182 150 Q186 172 184 186 L16 186 Q14 172 18 150 Q24 120 43 100 Q47 96 49 92 L49 77 Q49 67 57 63 Q57 57 61 53 L78 36 Q82 31 86 30 Z" fill="#fffdfb" stroke="#111" stroke-width="3.5" stroke-linejoin="round" filter="url(#wob)"/>
+          <ellipse cx="66" cy="82" rx="15" ry="12" fill="url(#blush)" id="blushL"/>
+          <ellipse cx="138" cy="82" rx="15" ry="12" fill="url(#blush)" id="blushR"/>
+          <path d="M106 72 Q112 72 115 82 Q116 87 108 87 L102 87 Q96 87 98 81 Q101 72 106 72Z" fill="#f2a0b8"/>
+          <g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#wob)">
+            <path d="M98 84 q3 5 7 3 M111 87 q4 0 6 -5"/>
+            <g id="eyes"></g>
+            <g id="mouth"></g>
+            <path d="M97 128 q3 -5 8 -3 q2 3 -3 4 q-3 1 -4 3"/>
+          </g>
           <g id="dirt"></g>
         </g>
         <g id="extra"></g>
@@ -191,28 +197,37 @@ function mood(s){
   if (low.includes('clean')) return {face:'meh', say:'I feel a bit stinky'};
   if (low.includes('fun')) return {face:'sad', say:'Will someone play with me?'};
   if (avg > 75) return {face:'happy', say:'Life is good!'};
-  if (avg > 50) return {face:'ok', say:'Hi friend!'};
+  if (avg > 50) return {face:'ok', say:'Hmph. Acceptable.'};
   return {face:'meh', say:'Could use some attention'};
 }
 
 // ---------- drawing ----------
 function drawFace(m, s){
-  const eyes = {
-    happy:'<path d="M66 98q10-12 20 0M114 98q10-12 20 0" fill="none" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round"/>',
-    sleep:'<path d="M66 100q10 8 20 0M114 100q10 8 20 0" fill="none" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round"/>',
-    tired:'<path d="M64 96h24M112 96h24" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="102" r="6" fill="#2a1b3d"/><circle cx="124" cy="102" r="6" fill="#2a1b3d"/>',
-  }[m.face] || '<circle cx="76" cy="98" r="10" fill="#2a1b3d"/><circle cx="124" cy="98" r="10" fill="#2a1b3d"/><circle cx="79" cy="94" r="3.5" fill="#fff"/><circle cx="127" cy="94" r="3.5" fill="#fff"/>';
-  $('eyes').innerHTML = eyes + (m.face === 'sad' ? '<path d="M138 108q4 10 0 14q-4-4 0-14" fill="#6cc6ff"/>' : '');
-  $('mouth').setAttribute('d', {
-    happy:'M84 124q16 18 32 0', ok:'M88 126q12 10 24 0', sleep:'M94 128q6 4 12 0',
-    meh:'M88 130h24', tired:'M92 130q8-6 16 0', sad:'M86 134q14-14 28 0'
-  }[m.face]);
+  const lash = 'M66 55 l-4 -4 M72 58 l-1 -5 M79 58 l1 -5 M85 56 l3 -4';
+  const pupil = d => `<path d="${d}" fill="#111" stroke="none"/>`;
+  const L = {
+    happy: '<path d="M63 60 Q76 49 90 58"/><path d="M65 57 l-4 -3 M70 53 l-2 -4 M77 52 l0 -4"/>',
+    sleep: '<path d="M63 56 Q76 64 90 56"/><path d="M68 60 l-2 4 M75 62 l0 4 M82 61 l2 4"/>',
+    tired: '<path d="M62 58 Q75 62 90 57"/>' + pupil('M71 60 Q79 62 87 59 Q80 64 73 62Z') + '<path d="M68 67 q8 4 17 0" stroke="#999"/>',
+    sad:   '<path d="M62 59 Q76 55 90 49"/><path d="M66 58 l-3 -4 M74 56 l-1 -5"/>' + pupil('M70 58 Q80 56 88 52 Q86 60 76 62Z'),
+    meh:   '<path d="M62 57 L90 55"/>' + pupil('M70 57 L88 56 Q82 61 73 61Z')
+  }[m.face] || `<path d="M60 54 Q74 61 92 51" stroke-width="3.4"/><path d="${lash}"/>` + pupil('M67 57 Q78 62 89 54 Q86 66 76 65 Q69 63 67 57Z');
+  $('eyes').innerHTML = L + `<g transform="translate(200 0) scale(-1 1)">${L}</g>` +
+    (m.face === 'sad' ? '<path d="M138 66q4 9 0 13q-4-4 0-13" fill="#7cc8ff" stroke="none"/>' : '');
+  const lip = 'fill="#f2a0b8"';
+  $('mouth').innerHTML = {
+    happy: `<path d="M92 102 q10 10 20 0 q-10 3 -20 0z" ${lip}/>`,
+    sad:   `<path d="M94 108 q8 -7 16 0"/>`,
+    sleep: `<ellipse cx="102" cy="105" rx="3" ry="4" ${lip}/>`,
+    meh:   `<path d="M94 105 h16"/>`,
+    tired: `<path d="M94 106 q8 -3 16 0"/>`
+  }[m.face] || `<path d="M94 104 q4 -4 8 -1 q4 -3 8 1 q-8 6 -16 0z" ${lip}/><path d="M103 97 l1 3"/>`;
   $('dirt').innerHTML = s.clean < 40
-    ? '<circle cx="60" cy="150" r="6" fill="#8a5a2b" opacity=".6"/><circle cx="140" cy="80" r="5" fill="#8a5a2b" opacity=".6"/><circle cx="128" cy="160" r="7" fill="#8a5a2b" opacity=".6"/>' : '';
+    ? '<circle cx="70" cy="142" r="6" fill="#8a6a4b" opacity=".5"/><circle cx="142" cy="128" r="5" fill="#8a6a4b" opacity=".5"/><circle cx="122" cy="166" r="7" fill="#8a6a4b" opacity=".5"/>' : '';
   $('extra').innerHTML = s.asleep
-    ? '<text x="150" y="40" font-family="Fredoka" font-weight="700" font-size="26" fill="#fff6b0" stroke="#2a1b3d" stroke-width="1.5">z</text><text x="170" y="18" font-family="Fredoka" font-weight="700" font-size="18" fill="#fff6b0" stroke="#2a1b3d" stroke-width="1.5">z</text>'
-    : s.clean < 25 ? '<text x="30" y="40" font-size="20">🪰</text>' : '';
-  const blush = m.face === 'happy' || m.face === 'ok' ? .55 : .15;
+    ? '<text x="150" y="40" font-family="Fredoka" font-weight="700" font-size="26" fill="#fff6b0" stroke="#111" stroke-width="1.5">z</text><text x="170" y="18" font-family="Fredoka" font-weight="700" font-size="18" fill="#fff6b0" stroke="#111" stroke-width="1.5">z</text>'
+    : s.clean < 25 ? '<text x="22" y="64" font-size="20">🪰</text>' : '';
+  const blush = m.face === 'happy' || !m.face || m.face === 'ok' ? 1 : .45;
   $('blushL').setAttribute('opacity', blush); $('blushR').setAttribute('opacity', blush);
 }
 
