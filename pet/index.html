@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Our bunny</title>
-<meta name="claude:search" content="A shared digital pet that friends take care of together, like a Tamagotchi or virtual pet. Everyone who opens the page sees the same bunny and can feed it, play with it, put it to bed or give it a bath. It is a fluffy lop-eared bunny that can be dressed up as a blueberry, a carrot, a clown or in glasses. Its needs drop over real time, and a care log shows who looked after it last.">
+<meta name="claude:search" content="A shared digital pet that friends take care of together, like a Tamagotchi or virtual pet. Everyone who opens the page sees the same bunny and can feed it, play with it, put it to bed or give it a bath. It is a fluffy lop-eared bunny that can be dressed up as a blueberry, a carrot, a clown, in glasses, or as a head on long human legs. Its needs drop over real time, and a care log shows who looked after it last.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,9 @@ h2{font-size:20px;font-weight:600;margin-bottom:8px}
 .floor{position:absolute;left:0;right:0;bottom:0;height:28%;background:light-dark(#ffb35c,#3b2f86);border-top:3px solid var(--line)}
 #pet{position:absolute;left:50%;bottom:6%;width:min(64%,250px);transform:translateX(-50%);overflow:visible}
 #pet .body{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+#legs .l2{animation-delay:.7s}#legs .leg{animation:step 1.4s ease-in-out infinite}
+@keyframes step{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.sleep #legs .leg{animation:none}
 .sleep #pet .body{animation:breathe 3.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-8px) scaleY(1.03)}}
 @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.95)}}
@@ -90,13 +93,16 @@ input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--l
           <radialGradient id="shade" cx=".42" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
           <radialGradient id="blush"><stop offset="0" stop-color="#f59aa8" stop-opacity=".85"/><stop offset="1" stop-color="#f59aa8" stop-opacity="0"/></radialGradient>
           <path id="bun" d="M100 20 C152 20 174 60 174 102 C174 128 166 144 162 160 L164 196 L36 196 L38 160 C34 144 26 128 26 102 C26 60 48 20 100 20Z"/>
+          <path id="bunHead" d="M100 20 C152 20 174 60 174 102 C174 124 166 136 150 140 L50 140 C34 136 26 124 26 102 C26 60 48 20 100 20Z"/>
           <path id="ear" d="M58 50 C34 58 20 96 24 130 C26 148 46 152 50 136 C56 110 62 82 72 56Z"/>
         </defs>
         <ellipse cx="100" cy="188" rx="70" ry="6" fill="rgba(0,0,0,.16)"/>
         <g class="body">
+          <g id="legs"></g>
+          <g id="head">
           <g filter="url(#fur)">
             <use href="#bun" id="furBody" fill="#f6f1ec"/>
-            <use href="#bun" fill="url(#shade)"/>
+            <use href="#bun" id="furShade" fill="url(#shade)"/>
             <use href="#ear" class="ear" fill="#dcc5b2"/>
             <use href="#ear" class="ear" fill="#dcc5b2" transform="translate(200 0) scale(-1 1)"/>
           </g>
@@ -107,6 +113,7 @@ input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--l
           <g id="mouth" fill="none" stroke="#b07f86" stroke-width="2.2" stroke-linecap="round"></g>
           <g id="dirt"></g>
           <g id="outfit"></g>
+          </g>
         </g>
         <g id="extra"></g>
       </svg>
@@ -217,8 +224,11 @@ const OUTFITS = [
   {k:'blueberry', label:'Blueberry', fur:'#7584c8', ear:'#6271b6', as:'a blueberry'},
   {k:'carrot', label:'Carrot', fur:'#f28b3e', ear:'#e0772c', as:'a carrot'},
   {k:'clown', label:'Clown', fur:'#f6f1ec', ear:'#dcc5b2', as:'a clown'},
-  {k:'specs', label:'Specs', fur:'#f6f1ec', ear:'#dcc5b2', as:'a scholar'}
+  {k:'specs', label:'Specs', fur:'#f6f1ec', ear:'#dcc5b2', as:'a scholar'},
+  {k:'legs', label:'Legs', fur:'#f6f1ec', ear:'#dcc5b2', as:'a bunny with legs'}
 ];
+const LEG = '<g class="leg"><path d="M82 66 L94 66 Q95 100 93 118 Q96 124 93 131 Q92 154 91 175 L85 175 Q84 154 83 131 Q80 124 83 118 Q81 100 82 66Z" fill="#ecc6ab" stroke="#d6a98d" stroke-width="1"/><ellipse cx="88" cy="124" rx="4.5" ry="6" fill="#f5d6c0"/><path d="M85 173 Q78 177 75 183 Q76 188 87 188 Q94 188 93 181 L91 173Z" fill="#ecc6ab" stroke="#d6a98d" stroke-width="1"/><path d="M78 186 v-2 M81 187 v-2 M84 187 v-2" stroke="#d6a98d" stroke-width="1" stroke-linecap="round"/></g>';
+const LEGS = LEG + '<g transform="translate(200 0) scale(-1 1)"><g class="leg l2">' + LEG.slice(15);
 const OUTFIT_ART = {
   blueberry:'<path d="M100 8 l7 10 l12 -3 l-4 11 l10 6 l-12 3 l-1 12 l-12 -7 l-12 7 l-1 -12 l-12 -3 l10 -6 l-4 -11 l12 3z" fill="#3d3f7a"/><circle cx="100" cy="25" r="4" fill="#9a9a5a"/>',
   carrot:'<path d="M100 26 C92 12 84 6 76 8 C84 14 92 20 98 28Z M100 26 C100 10 104 2 110 0 C108 10 104 18 102 28Z M102 27 C112 14 122 10 128 14 C120 18 112 22 104 29Z" fill="#6c9a3c"/>',
@@ -235,6 +245,11 @@ const CARROT = '<path d="M14 6 L34 14 L16 20Z" fill="#f28b3e"/><path d="M14 6 l-
 function drawFace(m, s){
   const o = OUTFITS.find(x => x.k === (pet && pet.outfit)) || OUTFITS[0];
   $('furBody').setAttribute('fill', o.fur);
+  const legs = o.k === 'legs';
+  $('furBody').setAttribute('href', legs ? '#bunHead' : '#bun');
+  $('furShade').setAttribute('href', legs ? '#bunHead' : '#bun');
+  if (legs) $('head').setAttribute('transform', 'translate(36 0) scale(.64)'); else $('head').removeAttribute('transform');
+  $('legs').innerHTML = legs ? '<g transform="translate(0 28) scale(1 .85)">' + LEGS + '</g></g>' : '';
   document.querySelectorAll('#pet .ear').forEach(e => e.setAttribute('fill', o.ear));
   const eye = (x) => {
     if (m.face === 'sleep') return `<path d="M${x-9} 98 q9 7 18 0" fill="none" stroke="#1a1414" stroke-width="3" stroke-linecap="round"/>`;
