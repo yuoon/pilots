@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our pet</title>
+<meta name="claude:search" content="A shared digital pet that friends take care of together, like a Tamagotchi or virtual pet. Everyone who opens the page sees the same little creature and can feed it, play with it, put it to bed or give it a bath. Its needs drop over real time, and a care log shows who looked after it last.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd84d,#1d1640);--card:light-dark(#fff8dc,#2b2260);--ink:light-dark(#2a1b3d,#fbf3ff);--soft:light-dark(#6b5a3a,#c7bde8);
+--pet:#ff8a65;--pet2:#e8683f;--blue:light-dark(#2346d8,#8fa4ff);--pink:#ff4f7b;--line:light-dark(#2a1b3d,#0d0a24);--track:light-dark(#f1e2a6,#3a2f7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,8vw,44px);font-weight:700}
+h2{font-size:20px;font-weight:600;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.meta{color:var(--soft);font-weight:700;font-size:14px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px;box-shadow:0 6px 0 var(--line);overflow:hidden}
+.stage{position:relative;height:clamp(230px,48vh,320px);background:light-dark(#bfe7ff,#120e33);border-bottom:3px solid var(--line);overflow:hidden}
+.stage.night{background:#120e33}
+.floor{position:absolute;left:0;right:0;bottom:0;height:28%;background:light-dark(#ffb35c,#3b2f86);border-top:3px solid var(--line)}
+#pet{position:absolute;left:50%;bottom:12%;width:min(56%,220px);transform:translateX(-50%);overflow:visible}
+#pet .body{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.sleep #pet .body{animation:breathe 3.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-8px) scaleY(1.03)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.95)}}
+.bubble{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px 14px;font-weight:800;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.fx{position:absolute;pointer-events:none;font-size:28px;animation:rise 1.4s ease-out forwards}
+@keyframes rise{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-120px) scale(1.2)}}
+.stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6b0;opacity:0;transition:opacity .6s}
+.night .stars i{opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:16px 18px 6px}
+.stat label{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.bar{height:14px;border-radius:9px;background:var(--track);border:2px solid var(--line);overflow:hidden;margin-top:3px}
+.bar b{display:block;height:100%;border-radius:6px;transition:width .5s}
+.low label span{color:var(--pink)}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:14px 14px 18px}
+button{font:700 15px/1 Fredoka,Nunito,sans-serif;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:16px;min-height:64px;padding:6px 4px;cursor:pointer;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .08s}
+button svg{width:26px;height:26px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--pink);color:#fff;min-height:52px;padding:0 22px;flex-direction:row;font-size:18px}
+.note{padding:0 18px 14px;color:var(--soft);font-size:14px;font-weight:700;min-height:1.5em}
+section{margin-top:22px}
+ol,ul{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:2px dashed light-dark(#e2c65a,#3a2f7a)}
+.log li:last-child{border:0}
+.log time{margin-left:auto;color:var(--soft);font-size:13px;white-space:nowrap}
+.who{font-weight:800}
+.board li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:5px 0;font-weight:700}
+.board .bar{margin:0}
+.board .n{text-align:end}
+.empty{color:var(--soft);font-weight:700}
+.hatch{padding:22px 18px;display:grid;gap:12px}
+input{font:700 18px Nunito,sans-serif;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1 1 180px}
+.rename{background:none;border:0;box-shadow:none;min-height:44px;padding:0 6px;color:var(--blue);font:800 14px Nunito,sans-serif;text-decoration:underline;display:inline}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:400px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1 id="title">Our pet</h1>
+      <div class="meta" id="meta">Waking up…</div>
+    </div>
+    <button class="rename" id="renameBtn" hidden>Rename</button>
+  </div>
+
+  <div class="card">
+    <div class="stage" id="stage">
+      <div class="stars" id="stars"></div>
+      <div class="floor"></div>
+      <svg id="pet" viewBox="0 0 200 190" aria-hidden="true">
+        <ellipse cx="100" cy="182" rx="62" ry="8" fill="rgba(0,0,0,.18)"/>
+        <g class="body">
+          <path d="M40 60 L52 18 L74 46 Z" fill="var(--pet2)" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M160 60 L148 18 L126 46 Z" fill="var(--pet2)" stroke="#2a1b3d" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M100 36c52 0 78 38 78 82 0 40-30 62-78 62s-78-22-78-62c0-44 26-82 78-82z" fill="var(--pet)" stroke="#2a1b3d" stroke-width="5"/>
+          <ellipse cx="100" cy="142" rx="40" ry="28" fill="#ffd2bf"/>
+          <ellipse cx="58" cy="122" rx="12" ry="7" fill="#ff5f7e" opacity=".55" id="blushL"/>
+          <ellipse cx="142" cy="122" rx="12" ry="7" fill="#ff5f7e" opacity=".55" id="blushR"/>
+          <g id="eyes"></g>
+          <path id="mouth" fill="none" stroke="#2a1b3d" stroke-width="5" stroke-linecap="round"/>
+          <g id="dirt"></g>
+        </g>
+        <g id="extra"></g>
+      </svg>
+      <div class="bubble" id="bubble" role="status">…</div>
+    </div>
+
+    <div id="hatch" class="hatch" hidden>
+      <h2>Hatch your pet</h2>
+      <p style="margin:0">Give it a name. Everyone who opens this page shares the same pet.</p>
+      <form class="row" id="hatchForm">
+        <label for="petName" class="sr">Pet name</label>
+        <input id="petName" maxlength="20" placeholder="Name" autocomplete="off" required>
+        <button class="primary" type="submit">Hatch</button>
+      </form>
+    </div>
+
+    <div id="care" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="acts" id="acts"></div>
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Recent care</h2>
+    <ol class="log" id="log"><li class="empty">Nothing yet.</li></ol>
+  </section>
+  <section>
+    <h2>Best carers</h2>
+    <ul class="board" id="board"><li class="empty">No one yet.</li></ul>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = v => Math.max(0, Math.min(100, v));
+
+const STATS = [
+  {k:'food',  label:'Full',   color:'#ff8a3d', rate:8},
+  {k:'fun',   label:'Happy',  color:'#ff4f7b', rate:6},
+  {k:'energy',label:'Energy', color:'#2f8cff', rate:4},
+  {k:'clean', label:'Clean',  color:'#22b8a8', rate:3}
+];
+const ICON = {
+  feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg>',
+  nap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>',
+  bath:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/><circle cx="15" cy="6" r="1.5"/><circle cx="19" cy="8" r="1"/></svg>',
+  pet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 20s-8-4.5-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 10-8 10z"/></svg>'
+};
+const ACTIONS = [
+  {k:'feed', label:'Feed',   verb:'fed',          fx:'🍙', d:{food:30, clean:-4},
+    refuse: s => s.food > 90 && "I'm stuffed!"},
+  {k:'play', label:'Play',   verb:'played with',  fx:'⭐', d:{fun:25, energy:-12, food:-6},
+    refuse: s => s.energy < 12 && "Too sleepy to play…"},
+  {k:'nap',  label:'Nap',    verb:'tucked in',    fx:'💤', d:{energy:45, food:-4},
+    refuse: s => s.energy > 85 && "Not sleepy!"},
+  {k:'bath', label:'Bath',   verb:'bathed',       fx:'🫧', d:{clean:100, fun:-6},
+    refuse: s => s.clean > 92 && "Already squeaky clean"},
+  {k:'pet',  label:'Cuddle', verb:'cuddled',      fx:'💖', d:{fun:10}}
+];
+
+let db = null, user = null, me = null, canWrite = true;
+let pet = null, carers = [], loaded = false, busy = false, names = {};
+
+// ---------- static bits ----------
+$('stars').innerHTML = Array.from({length:18}, (_, i) =>
+  `<i style="left:${(i*53)%100}%;top:${(i*29)%60}%"></i>`).join('');
+$('stats').innerHTML = STATS.map(s =>
+  `<div class="stat" id="st-${s.k}"><label>${s.label}<span id="v-${s.k}">–</span></label><div class="bar"><b id="b-${s.k}" style="background:${s.color};width:0"></b></div></div>`).join('');
+$('acts').innerHTML = ACTIONS.map(a =>
+  `<button type="button" id="a-${a.k}" data-k="${a.k}">${ICON[a.k]}${a.label}</button>`).join('');
+
+// ---------- state math ----------
+function now(p){
+  if (!p) return null;
+  const h = Math.max(0, (Date.now() - (p.at || Date.now())) / 3.6e6);
+  const asleep = p.sleepUntil && Date.now() < p.sleepUntil;
+  const o = {};
+  for (const s of STATS){
+    let v = Number(p[s.k]) || 0;
+    v -= s.rate * h * (asleep && s.k !== 'energy' ? .5 : 1);
+    if (s.k === 'energy' && asleep) v = Number(p.energy);
+    o[s.k] = clamp(v);
+  }
+  o.asleep = asleep;
+  return o;
+}
+function mood(s){
+  if (s.asleep) return {face:'sleep', say:'Zzz… shh, napping'};
+  const low = STATS.filter(x => s[x.k] < 25).map(x => x.k);
+  const avg = STATS.reduce((t, x) => t + s[x.k], 0) / 4;
+  if (low.includes('food')) return {face:'sad', say:"I'm so hungry…"};
+  if (low.includes('energy')) return {face:'tired', say:'So… sleepy…'};
+  if (low.includes('clean')) return {face:'meh', say:'I feel a bit stinky'};
+  if (low.includes('fun')) return {face:'sad', say:'Will someone play with me?'};
+  if (avg > 75) return {face:'happy', say:'Life is good!'};
+  if (avg > 50) return {face:'ok', say:'Hi friend!'};
+  return {face:'meh', say:'Could use some attention'};
+}
+
+// ---------- drawing ----------
+function drawFace(m, s){
+  const eyes = {
+    happy:'<path d="M66 98q10-12 20 0M114 98q10-12 20 0" fill="none" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round"/>',
+    sleep:'<path d="M66 100q10 8 20 0M114 100q10 8 20 0" fill="none" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round"/>',
+    tired:'<path d="M64 96h24M112 96h24" stroke="#2a1b3d" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="102" r="6" fill="#2a1b3d"/><circle cx="124" cy="102" r="6" fill="#2a1b3d"/>',
+  }[m.face] || '<circle cx="76" cy="98" r="10" fill="#2a1b3d"/><circle cx="124" cy="98" r="10" fill="#2a1b3d"/><circle cx="79" cy="94" r="3.5" fill="#fff"/><circle cx="127" cy="94" r="3.5" fill="#fff"/>';
+  $('eyes').innerHTML = eyes + (m.face === 'sad' ? '<path d="M138 108q4 10 0 14q-4-4 0-14" fill="#6cc6ff"/>' : '');
+  $('mouth').setAttribute('d', {
+    happy:'M84 124q16 18 32 0', ok:'M88 126q12 10 24 0', sleep:'M94 128q6 4 12 0',
+    meh:'M88 130h24', tired:'M92 130q8-6 16 0', sad:'M86 134q14-14 28 0'
+  }[m.face]);
+  $('dirt').innerHTML = s.clean < 40
+    ? '<circle cx="60" cy="150" r="6" fill="#8a5a2b" opacity=".6"/><circle cx="140" cy="80" r="5" fill="#8a5a2b" opacity=".6"/><circle cx="128" cy="160" r="7" fill="#8a5a2b" opacity=".6"/>' : '';
+  $('extra').innerHTML = s.asleep
+    ? '<text x="150" y="40" font-family="Fredoka" font-weight="700" font-size="26" fill="#fff6b0" stroke="#2a1b3d" stroke-width="1.5">z</text><text x="170" y="18" font-family="Fredoka" font-weight="700" font-size="18" fill="#fff6b0" stroke="#2a1b3d" stroke-width="1.5">z</text>'
+    : s.clean < 25 ? '<text x="30" y="40" font-size="20">🪰</text>' : '';
+  const blush = m.face === 'happy' || m.face === 'ok' ? .55 : .15;
+  $('blushL').setAttribute('opacity', blush); $('blushR').setAttribute('opacity', blush);
+}
+
+function ago(t){
+  const m = Math.round((Date.now() - t) / 6e4);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60);
+  return h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+}
+const nm = id => (id && id === me ? 'You' : (names[id] || 'A friend'));
+
+async function resolveNames(ids){
+  if (!user || !ids.length) return;
+  try {
+    const ps = await user.profiles([...new Set(ids)]);
+    for (const id in ps) names[id] = (ps[id] && ps[id].name) || '';
+  } catch(e){}
+}
+
+function render(){
+  const s = now(pet);
+  $('hatch').hidden = !(loaded && !pet && canWrite);
+  $('care').hidden = !pet;
+  $('renameBtn').hidden = !pet || !canWrite;
+  if (!pet){
+    $('title').textContent = 'Our pet';
+    $('meta').textContent = !loaded ? 'Waking up…' : canWrite ? 'An egg is waiting to hatch' : 'No pet here yet';
+    $('bubble').textContent = loaded ? '🥚 …wobble wobble' : '…';
+    $('pet').style.opacity = loaded ? .35 : .2;
+    return;
+  }
+  $('pet').style.opacity = 1;
+  $('title').textContent = pet.name || 'Our pet';
+  const days = Math.floor((Date.now() - (pet.born || Date.now())) / 864e5);
+  $('meta').textContent = (days < 1 ? 'Born today' : `${days} day${days > 1 ? 's' : ''} old`) +
+    (pet.by ? ` · last cared for by ${nm(pet.by)} ${ago(pet.at)}` : '');
+  const m = mood(s);
+  $('bubble').textContent = m.say;
+  $('stage').classList.toggle('night', !!s.asleep);
+  $('stage').classList.toggle('sleep', !!s.asleep);
+  drawFace(m, s);
+  for (const x of STATS){
+    $('b-' + x.k).style.width = s[x.k] + '%';
+    $('v-' + x.k).textContent = Math.round(s[x.k]);
+    $('st-' + x.k).classList.toggle('low', s[x.k] < 25);
+  }
+  for (const a of ACTIONS){
+    $('a-' + a.k).disabled = busy || !canWrite || (s.asleep && a.k !== 'pet');
+  }
+  if (!canWrite) $('note').textContent = 'You can watch, but only people with Contributor access can care for it.';
+
+  const log = (pet.log || []).slice().reverse();
+  $('log').innerHTML = log.length ? log.map(e =>
+    `<li><span><span class="who">${esc(nm(e.by))}</span> ${esc((ACTIONS.find(a => a.k === e.k) || {verb:'visited'}).verb)} ${esc(pet.name || 'the pet')}</span><time>${esc(ago(e.t))}</time></li>`).join('')
+    : '<li class="empty">Nothing yet.</li>';
+
+  const top = carers.slice().sort((a, b) => b.n - a.n).slice(0, 8);
+  const max = top[0] ? top[0].n : 1;
+  $('board').innerHTML = top.length ? top.map(c =>
+    `<li><span>${esc(nm(c.id))}</span><div class="bar"><b style="width:${c.n / max * 100}%;background:var(--pink)"></b></div><span class="n">${esc(c.n)}</span></li>`).join('')
+    : '<li class="empty">No one yet.</li>';
+}
+
+function burst(ch){
+  const st = $('stage');
+  for (let i = 0; i < 5; i++){
+    const e = document.createElement('div');
+    e.className = 'fx'; e.textContent = ch;
+    e.style.left = (35 + Math.random() * 30) + '%';
+    e.style.bottom = (30 + Math.random() * 20) + '%';
+    e.style.animationDelay = (i * .12) + 's';
+    st.appendChild(e);
+    setTimeout(() => e.remove(), 2000);
+  }
+}
+
+// ---------- actions ----------
+async function act(k){
+  if (!db || !pet || busy) return;
+  const a = ACTIONS.find(x => x.k === k);
+  const s = now(pet);
+  const no = a.refuse && a.refuse(s);
+  if (no){ $('bubble').textContent = no; return; }
+  const next = {name: pet.name, born: pet.born, at: Date.now(), by: me || null};
+  for (const x of STATS) next[x.k] = clamp(s[x.k] + (a.d[x.k] || 0));
+  next.sleepUntil = k === 'nap' ? Date.now() + 20 * 6e4 : (s.asleep ? pet.sleepUntil : 0);
+  next.log = (pet.log || []).concat({k, by: me || null, t: Date.now()}).slice(-12);
+  busy = true; burst(a.fx); render();
+  try {
+    await db.doc('pet/main').set(next);
+    if (me){
+      const mine = carers.find(c => c.id === me);
+      await db.doc('carers/' + me).set({n: (mine ? mine.n : 0) + 1, t: Date.now()});
+    }
+    $('note').textContent = '';
+  } catch(e){
+    if (e && e.code === 'invalid_argument'){ canWrite = false; }
+    else $('note').textContent = "Couldn't save that. Try again in a moment.";
+  }
+  busy = false; render();
+}
+$('acts').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]');
+  if (b) act(b.dataset.k);
+});
+
+$('hatchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('petName').value.trim().slice(0, 20);
+  if (!name || !db || pet || !loaded) return;
+  const t = Date.now();
+  try {
+    await db.doc('pet/main').set({name, born: t, at: t, by: me || null, food: 80, fun: 80, energy: 80, clean: 100, sleepUntil: 0, log: []});
+    burst('✨');
+  } catch(err){
+    if (err && err.code === 'invalid_argument'){ canWrite = false; render(); }
+  }
+});
+
+$('renameBtn').addEventListener('click', () => {
+  const bar = document.createElement('form');
+  bar.className = 'row'; bar.style.marginBottom = '12px';
+  bar.innerHTML = '<label for="newName" class="sr">New name</label><input id="newName" maxlength="20" required><button class="primary" type="submit">Save</button>';
+  $('renameBtn').hidden = true;
+  document.querySelector('.top').after(bar);
+  $('newName').value = pet.name || ''; $('newName').focus();
+  bar.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const v = $('newName').value.trim().slice(0, 20);
+    bar.remove();
+    if (v && v !== pet.name){ try { await db.doc('pet/main').update({name: v}); } catch(err){} }
+    render();
+  });
+});
+
+// ---------- connect ----------
+render();
+setInterval(render, 30000);
+const timer = setTimeout(() => { if (!loaded) $('meta').textContent = "Can't reach the pet right now"; }, 10000);
+
+(async () => {
+  try { user = await claude.use('user'); } catch(e){}
+  if (user){
+    try { me = await user.id(); } catch(e){}
+    try { const c = await user.can('data.write'); if (c === false) canWrite = false; } catch(e){}
+  }
+  try { db = await claude.use('db'); } catch(e){}
+  if (!db){ clearTimeout(timer); loaded = true; canWrite = false; $('meta').textContent = 'Sign in to visit the pet'; render(); return; }
+
+  db.doc('pet/main').onSnapshot(async snap => {
+    pet = snap.exists ? snap.data() : null;
+    if (!snap.metadata.fromCache){ loaded = true; clearTimeout(timer); }
+    if (pet) await resolveNames([pet.by, ...(pet.log || []).map(e => e.by)].filter(Boolean));
+    render();
+  }, () => { clearTimeout(timer); loaded = true; render(); });
+
+  db.collection('carers').onSnapshot(async snap => {
+    carers = snap.docs.map(d => ({id: d.id, n: Number(d.data().n) || 0}));
+    await resolveNames(carers.map(c => c.id));
+    render();
+  }, () => {});
+})();
+}
+</script>
+</body>
+</html>
