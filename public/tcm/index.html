@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Herbal pantry finder</title>
-<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder and qigong routine. Type or tap symptoms like fatigue, insomnia or stiffness from sitting, say whether you run hot or cold, and get matching TCM pantry herbs, a generated soup, congee or tea recipe, and matching qigong moves. Also has featured tonic soup recipes, like a cordyceps flower and shiitake chicken soup, and a guided 5-minute timer with stick-figure illustrations. Minimal black-and-white look like an astrology app, with serif headlines, small monospace labels, thin rules and grainy illustrated objects.">
+<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder and qigong routine. Type or tap symptoms like fatigue, insomnia or stiffness from sitting, say whether you run hot or cold, and get matching TCM pantry herbs, a generated soup, congee or tea recipe, and matching qigong moves. Also has featured tonic soup recipes, like a cordyceps flower and shiitake chicken soup, and a guided 5-minute timer with stick-figure illustrations. Also has a feng shui decluttering checklist of 20 things to clear from your home, with saved progress. Minimal black-and-white look like an astrology app, with serif headlines, small monospace labels, thin rules and grainy illustrated objects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@300;400&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -143,6 +143,20 @@ ol.steps li::marker{font-family:var(--mono);color:var(--mute);font-size:13px}
 footer{color:var(--mute);font-size:12px;letter-spacing:.04em;line-height:1.7;padding-bottom:max(36px,env(safe-area-inset-bottom))}
 footer p{margin:0 0 6px;max-width:70em}
 .grain{filter:url(#grain)}
+h2+.sub{margin-top:12px}
+.fsTop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:8px 0 18px}
+.fsNum{font-family:var(--serif);font-size:clamp(56px,10vw,88px);line-height:1;margin-right:10px}
+.fsOf{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.fsList{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:40px;border-top:1px solid var(--line);counter-reset:fs}
+.fsList li{border-bottom:1px solid var(--line);counter-increment:fs}
+.fsList label{display:grid;grid-template-columns:28px 24px minmax(0,1fr);gap:12px;align-items:start;padding:14px 2px;cursor:pointer;min-height:52px}
+.fsList label::before{content:counter(fs,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--mute);padding-top:5px}
+.fsList input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:1px solid #777;margin:2px 0 0;display:grid;place-items:center;background:transparent}
+.fsList input:checked{background:var(--ink);border-color:var(--ink)}
+.fsList input:checked::after{content:"";width:6px;height:11px;border:solid #111;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.fsList b{display:block;font-family:var(--serif);font-weight:500;font-size:22px;line-height:1.2}
+.fsList small{display:block;color:var(--mute);font-size:14px;line-height:1.5;margin-top:4px}
+.fsList input:checked~span b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--mute)}
 @media(max-width:820px){header .wrap,.results .wrap,.cols{grid-template-columns:minmax(0,1fr)}
 #hero{max-width:340px;margin:0 auto;order:-1}header .wrap{gap:8px}}
 @media(max-width:700px){
@@ -161,7 +175,7 @@ footer p{margin:0 0 6px;max-width:70em}
 <filter id="grain" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="saturate" values="0" result="g"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.15" result="m"/><feComposite in="g" in2="m" operator="in" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in"/></filter>
 <radialGradient id="orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e9e9e9"/><stop offset=".55" stop-color="#8d8d8d"/><stop offset="1" stop-color="#2a2a2a"/></radialGradient>
 </defs></svg>
-<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#recipe">Recipe</a><a href="#soups">Soups</a><a href="#move">Move</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
+<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#soups">Soups</a><a href="#move">Move</a><a href="#fengshui">Feng shui</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
 
 <header class="band" id="find"><div class="wrap">
   <div>
@@ -237,6 +251,15 @@ footer p{margin:0 0 6px;max-width:70em}
   </div>
   <div class="moves" id="moves"></div>
   <div class="note warn">Go gently and stop if anything hurts. If you have a back, neck, knee or other joint injury, check with a physio or doctor first.</div>
+</div></section>
+
+<section class="band fs" id="fengshui"><div class="wrap">
+  <div class="lbl">Feng shui</div>
+  <h2>Clear 20 wealth blockages before 2027</h2>
+  <p class="sub">Feng shui holds that broken, dead and unused things block the flow of energy, and with it wealth. That's a traditional belief, not a proven effect. The practical upside is real, though: less clutter and a home that works. Tick items off as you go. Your progress stays on this device.</p>
+  <div class="fsTop"><div><span class="fsNum" id="fsNum">0</span><span class="fsOf">of 20 cleared</span></div><div class="bar pbar"><span id="fsFill"></span></div></div>
+  <ol class="fsList" id="fsList"></ol>
+  <div class="row"><button class="btn alt" id="fsReset">Start over</button><span class="why" id="fsMsg" role="status"></span></div>
 </div></section>
 
 <section class="band lib" id="herbs"><div class="wrap">
@@ -559,6 +582,39 @@ function movesHTML(){
   return `<div class="mvres"><h2>Move with it</h2><p class="sub">Qigong moves for ${esc(st.sel.map(byId).filter(x=>x.mv).map(x=>x.l.toLowerCase()).join(", "))}. Tap one to try it in the timer.</p><div class="moves">${ms.map(m=>`<button class="mv" data-go="${MV.indexOf(m)}">${fig(m,72,86)}<span><b>${esc(m.n)}</b><small>${esc(m.how)}</small></span></button>`).join("")}</div></div>`;
 }
 $("#res").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){jump(+b.dataset.go);$("#move").scrollIntoView()}});
+
+/* feng shui */
+const FS=[
+["Broken objects","Fix it this week or let it go."],
+["Dead houseplants","Compost them. Healthy plants count as good energy in feng shui."],
+["Burnt-out light bulbs",""],
+["Clocks that have stopped working","Replace the battery or remove the clock."],
+["Expired food","Check the pantry, fridge and spice rack."],
+["Chipped plates, mugs and dishes",""],
+["Torn bedding",""],
+["Stained cushions","Wash, re-cover or replace."],
+["Single socks without a matching pair",""],
+["Empty cardboard boxes","Flatten and recycle."],
+["Old receipts","Keep anything you need for taxes, returns or warranties. Shred the rest, since receipts can show card details."],
+["Clothes you never wear","Donate what's in good shape."],
+["Broken electrical appliances","Take them to an e-waste drop-off, not the trash. Batteries can start fires in bins."],
+["Cracked mirrors","Wrap in newspaper and tape before you bin it, so nobody gets cut."],
+["Drawers full of random clutter","Start with one drawer."],
+["Unfinished projects","Finish it, schedule it, or let it go."],
+["Tangled cables","Bin the ones that fit nothing you own."],
+["Dried-out flowers",""],
+["Gifts you keep out of obligation",""],
+["Anything you no longer love",""]
+];
+let fsDone=store.get("fs",[]).filter(i=>i>=0&&i<FS.length);
+function drawFS(){
+  $("#fsNum").textContent=fsDone.length;$("#fsFill").style.width=(fsDone.length/FS.length*100)+"%";
+  $("#fsMsg").textContent=fsDone.length===FS.length?"All 20 cleared.":"";
+}
+$("#fsList").innerHTML=FS.map(([t,tip],i)=>`<li><label><input type="checkbox" id="fs-${i}" data-fs="${i}" ${fsDone.includes(i)?"checked":""}><span><b>${esc(t)}</b>${tip?`<small>${esc(tip)}</small>`:""}</span></label></li>`).join("");
+$("#fsList").addEventListener("change",e=>{const i=+e.target.dataset.fs;fsDone=e.target.checked?[...new Set([...fsDone,i])]:fsDone.filter(x=>x!==i);store.set("fs",fsDone);drawFS()});
+$("#fsReset").addEventListener("click",()=>{fsDone=[];store.set("fs",fsDone);document.querySelectorAll("#fsList input").forEach(c=>c.checked=false);drawFS()});
+drawFS();
 
 /* library */
 $("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="temp">· ${TEMP[h.t]}</span><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
