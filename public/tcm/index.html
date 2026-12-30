@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Herbal pantry finder</title>
-<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder and qigong routine. Type or tap symptoms like fatigue, insomnia or stiffness from sitting, say whether you run hot or cold, and get matching TCM pantry herbs, a generated soup, congee or tea recipe, and matching qigong moves. Also has featured tonic soup recipes, like a cordyceps flower and shiitake chicken soup, and a guided 5-minute timer with stick-figure illustrations. Also has five herbal tea gift sets with copyable gift notes, a feng shui decluttering checklist of 20 things to clear from your home, with saved progress. Minimal black-and-white look like an astrology app, with serif headlines, small monospace labels, thin rules and grainy illustrated objects.">
+<meta name="claude:search" content="A mobile-friendly Traditional Chinese Medicine herb finder and qigong routine. Type or tap symptoms like fatigue, insomnia or stiffness from sitting, say whether you run hot or cold, and get matching TCM pantry herbs, a generated soup, congee or tea recipe, and matching qigong moves. Also has featured tonic soup recipes, like a cordyceps flower and shiitake chicken soup, and a guided 5-minute timer with stick-figure illustrations. Also lists five ready-made Chinese medicine formulas with cautions, five herbal tea gift sets with copyable gift notes, a feng shui decluttering checklist of 20 things to clear from your home, with saved progress. Minimal black-and-white look like an astrology app, with serif headlines, small monospace labels, thin rules and grainy illustrated objects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@300;400&family=Noto+Serif+SC:wght@700&display=swap">
 <style>
@@ -144,6 +144,13 @@ footer{color:var(--mute);font-size:12px;letter-spacing:.04em;line-height:1.7;pad
 footer p{margin:0 0 6px;max-width:70em}
 .grain{filter:url(#grain)}
 h2+.sub{margin-top:12px}
+.fms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));column-gap:40px;margin-top:22px;border-top:1px solid var(--line)}
+.fmc{border-bottom:1px solid var(--line);padding:24px 2px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px}
+.fmc svg{width:64px;height:64px}
+.fmc h3{font-size:28px}.fmc h3 .zh{font-size:15px;color:var(--mute);margin-left:6px}
+.fmc .en{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:6px 0 12px}
+.fmc q{display:block;font-family:var(--serif);font-size:20px;line-height:1.35;margin:0 0 10px;quotes:"\201C" "\201D"}
+.fmc dl{margin:0;display:grid;gap:8px}.fmc dt{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.fmc dd{margin:0;font-size:15px}
 .giftList{list-style:none;padding:0;margin:8px 0 0;border-top:1px solid var(--line);counter-reset:g}
 .giftList li{border-bottom:1px solid var(--line);padding:22px 2px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;counter-increment:g}
 .giftList li::before{content:counter(g,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--mute);padding-top:8px}
@@ -278,6 +285,14 @@ h2+.sub{margin-top:12px}
   <div class="row"><button class="btn alt" id="fsReset">Start over</button><span class="why" id="fsMsg" role="status"></span></div>
 </div></section>
 
+<section class="band fm" id="formulas"><div class="wrap">
+  <div class="lbl">From the pharmacy shelf</div>
+  <h2>Five ready-made formulas</h2>
+  <p class="sub">Pre-mixed Chinese medicines sold as granules, syrup or powder, picked by Chinese medicine doctor @drfelicechan on TikTok in a Hong Kong pharmacy. Her picks are quoted. The TCM notes and cautions are ours.</p>
+  <div class="note warn">These are medicines, not foods. Follow the dose on the package, don't take several at once, and check with a pharmacist or doctor if you take other medicines, are pregnant or breastfeeding, or are giving one to a child. Some imported herbal products have been found with heavy metals or undeclared drugs, so buy from a reputable pharmacy.</div>
+  <div class="fms" id="fmList"></div>
+</div></section>
+
 <section class="band lib" id="herbs"><div class="wrap">
   <h2>The 24 herbs</h2>
   <p class="sub">Traditional TCM uses and each herb's warming or cooling nature. These aren't proven clinical effects.</p>
@@ -333,9 +348,9 @@ const S=[
 {id:"depleted",mv:["shake"],l:"Feeling depleted",cat:"energy",syn:["depleted","burnout","burned out","burnt out","run down","weak"],h:{yam:3,astragalus:2,cordyceps:2,jujube:1,goji:1}},
 {id:"immunity",pre:"Guarding",l:"Getting sick often",cat:"energy",syn:["immunity","immune","sick often","always sick","catch colds","get sick"],h:{astragalus:3,codonopsis:2,cordyceps:1,shiitake:1}},
 {id:"recovery",l:"Recovering from illness",cat:"energy",syn:["recovery","recovering","after illness","after being sick","convalescing","after flu","after covid"],h:{astragalus:3,cordyceps:1,jujube:1,yam:1}},
-{id:"dryCough",pre:"Lung-moistening",l:"Dry cough or dry throat",cat:"energy",syn:["dry cough","dry throat","dry lungs"],h:{lily:3,goji:2,yam:2}},
+{id:"dryCough",fm:["ppk"],pre:"Lung-moistening",l:"Dry cough or dry throat",cat:"energy",syn:["dry cough","dry throat","dry lungs"],h:{lily:3,goji:2,yam:2}},
 {id:"insomnia",l:"Insomnia",cat:"sleep",syn:["insomnia","can't sleep","cant sleep","cannot sleep","trouble sleeping","poor sleep","waking up","sleepless","bad sleep"],h:{lotus:3,poria:2,jujube:2,longan:2,lily:2}},
-{id:"anxiety",l:"Mild anxiety",cat:"sleep",syn:["anxiety","anxious","worry","worried","nervous","stressed","stress","on edge"],h:{poria:3,baishao:2,rose:2,lily:2,lotus:1,jujube:1}},
+{id:"anxiety",fm:["pearl"],l:"Mild anxiety",cat:"sleep",syn:["anxiety","anxious","worry","worried","nervous","stressed","stress","on edge"],h:{poria:3,baishao:2,rose:2,lily:2,lotus:1,jujube:1}},
 {id:"palp",l:"Palpitations",cat:"sleep",syn:["palpitation","racing heart","heart racing","fluttering","pounding heart"],h:{lotus:3,longan:2},doc:"If palpitations are new, frequent, or come with chest pain, dizziness or fainting, get checked by a doctor first."},
 {id:"irrit",l:"Irritability",cat:"sleep",syn:["irritable","irritability","short temper","snappy","cranky","moody"],h:{lotus:3,baishao:2,rose:1}},
 {id:"restless",l:"Restlessness",cat:"sleep",syn:["restless","fidgety","can't settle","unsettled"],h:{jujube:3,lotus:1}},
@@ -350,7 +365,7 @@ const S=[
 {id:"shoulders",l:"Tight neck or shoulders",cat:"fluid",syn:["tight shoulders","shoulders are tight","shoulder","neck is stiff","shoulder tension","stiff shoulders","neck tension","tight neck","sore shoulders","sore neck"],h:{},mv:["taps","twist","slouch"]},
 {id:"legs",l:"Heavy, tired legs",cat:"energy",syn:["heavy legs","tired legs","leg fatigue","restless legs"],h:{},mv:["legs","shake"]},
 {id:"skin",l:"Damp skin conditions",cat:"fluid",syn:["eczema","damp skin","oozing skin","rash","weepy skin"],h:{coix:3,honeysuckle:1}},
-{id:"acne",pre:"Clear-skin",l:"Breakouts",cat:"fluid",syn:["acne","breakout","breaking out","pimples","spots","glowing skin","glow","dull skin"],h:{honeysuckle:3,coix:2,poria:1}},
+{id:"acne",fm:["pearl"],pre:"Clear-skin",l:"Breakouts",cat:"fluid",syn:["acne","breakout","breaking out","pimples","spots","glowing skin","glow","dull skin"],h:{honeysuckle:3,coix:2,poria:1}},
 {id:"discharge",l:"Vaginal discharge",cat:"wom",syn:["discharge","vaginal discharge"],h:{foxnut:3}},
 {id:"period",l:"Period pain",cat:"wom",syn:["period pain","cramps","cramping","menstrual pain","painful period","dysmenorrhea"],h:{danggui:3,baishao:2,cinnamon:1}},
 {id:"irregular",l:"Irregular periods",cat:"wom",syn:["irregular period","irregular periods","irregular cycle","late period"],h:{danggui:3}},
@@ -358,12 +373,13 @@ const S=[
 {id:"vision",l:"Blurry or weak vision",cat:"eye",syn:["blurry","blurred","vision","weak eyes","poor eyesight"],h:{goji:3}},
 {id:"eyestrain",l:"Eye strain",cat:"eye",syn:["eye strain","tired eyes","screen","dry eyes","sore eyes","red eyes"],h:{chrys:3,goji:2}},
 {id:"headache",pre:"Clear-head",l:"Headache",cat:"eye",syn:["headache","head ache","migraine","head pain"],h:{chrys:3,mint:1},doc:"A sudden, severe headache, or one with a stiff neck, confusion or vision loss, is an emergency."},
-{id:"hotcold",pre:"Cooling",l:"Cold with heat signs",cat:"eye",syn:["sore throat","fever","feeling hot","yellow mucus","flushed","heat signs"],h:{chrys:3,mint:3,honeysuckle:2},doc:"A high fever, or one lasting more than 3 days, needs a doctor."},
-{id:"windcold",pre:"Chill-chasing",l:"Cold with chills",cat:"eye",syn:["chills","chilly","shivering","runny nose","clear mucus","common cold","a cold","head cold","caught a cold"],h:{ginger:3,cinnamon:1,chenpi:1},doc:"A high fever, trouble breathing, or a cold lasting more than 10 days needs a doctor."},
+{id:"hotcold",fm:["blg","ppk"],pre:"Cooling",l:"Cold with heat signs",cat:"eye",syn:["sore throat","fever","feeling hot","yellow mucus","flushed","heat signs"],h:{chrys:3,mint:3,honeysuckle:2},doc:"A high fever, or one lasting more than 3 days, needs a doctor."},
+{id:"windcold",fm:["xchc"],pre:"Chill-chasing",l:"Cold with chills",cat:"eye",syn:["chills","chilly","shivering","runny nose","clear mucus","common cold","a cold","head cold","caught a cold"],h:{ginger:3,cinnamon:1,chenpi:1},doc:"A high fever, trouble breathing, or a cold lasting more than 10 days needs a doctor."},
 {id:"coldhands",mv:["legs","shake"],pre:"Warming",l:"Cold hands and feet",cat:"energy",syn:["cold hands","cold feet","always cold","feel cold","icy hands"],h:{cinnamon:3,ginger:2,danggui:1,longan:1}},
 {id:"nausea",pre:"Settling",l:"Nausea",cat:"dig",syn:["nausea","nauseous","queasy","sick to my stomach","motion sick"],h:{ginger:3,chenpi:2},doc:"Vomiting that won't stop, or nausea with severe belly pain, needs a doctor."},
 {id:"heavy",pre:"Digestive",l:"Heavy after meals",cat:"dig",syn:["overeating","overate","heavy after","after meals","food stuck","too full","rich food"],h:{hawthorn:3,chenpi:2}},
-{id:"phlegm",pre:"Phlegm-clearing",l:"Cough with phlegm",cat:"eye",syn:["phlegm","wet cough","chesty","mucus cough","congested chest"],h:{chenpi:3,ginger:1}},
+{id:"cough",fm:["zss","ppk"],pre:"Cough-easing",l:"Lingering cough",cat:"eye",syn:["lingering cough","cough that won't go away","post nasal drip","postnasal drip","post-nasal drip","cough after a cold","coughing"],h:{chenpi:2,lily:1},doc:"A cough lasting more than 3 weeks, coughing up blood, or shortness of breath needs a doctor."},
+{id:"phlegm",fm:["zss"],pre:"Phlegm-clearing",l:"Cough with phlegm",cat:"eye",syn:["phlegm","wet cough","chesty","mucus cough","congested chest"],h:{chenpi:3,ginger:1}},
 {id:"memory",pre:"Clear-mind",l:"Poor memory or focus",cat:"sleep",syn:["forgetful","memory","brain fog","can't focus","cant focus","poor concentration"],h:{longan:3,lotus:1}},
 {id:"dryskin",pre:"Nourishing",l:"Dry skin or hair",cat:"fluid",syn:["dry skin","dry hair","brittle hair","gray hair","grey hair","graying","greying"],h:{sesame:3,goji:1,danggui:1}},
 {id:"constip",pre:"Nourishing",l:"Dry constipation",cat:"dig",syn:["constipation","constipated","hard stool"],h:{sesame:3},doc:"Constipation with blood, weight loss, or a sudden change in habits needs a doctor."}
@@ -499,7 +515,7 @@ function update(scroll){
   if(!st.sel.length){res.innerHTML=`<div class="empty"><b>Pick a symptom to start</b>Search above or tap a chip, and your herbs and recipe will appear here.</div>`;return}
   const rank=score();
   const outL=Object.keys(rank.out).map(k=>`${H[k].n} (${rank.out[k]})`);
-  if(!rank.length){res.innerHTML=(outL.length?`<div class="empty"><b>Nothing left to cook with</b>Every herb match for these symptoms was left out: ${esc(outL.join(", "))}. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`:`<div class="empty"><b>This one's about movement</b>No herbs match these symptoms. Try the moves below.</div>`)+`<div class="row" style="grid-column:1/-1;justify-content:center"><button class="btn alt" id="clr">Clear symptoms</button></div>`+movesHTML();return}
+  if(!rank.length){res.innerHTML=(outL.length?`<div class="empty"><b>Nothing left to cook with</b>Every herb match for these symptoms was left out: ${esc(outL.join(", "))}. Try other symptoms, or talk to a TCM practitioner or your doctor.</div>`:`<div class="empty"><b>No pantry herbs for this one</b>No pantry herbs match these symptoms. See the suggestions below.</div>`)+`<div class="row" style="grid-column:1/-1;justify-content:center"><button class="btn alt" id="clr">Clear symptoms</button></div>`+fmHTML()+movesHTML();return}
   const fmt=st.fmt||autoFmt(rank);
   const r=recipe(rank,fmt);
   const max=rank[0].v;
@@ -530,7 +546,7 @@ function update(scroll){
     <p class="why" style="margin-top:14px">Amounts are typical home-cooking quantities, not a prescription.</p>
   </div>`;
   res._r=r;
-  res.insertAdjacentHTML("beforeend",soupMatch(rank)+movesHTML());
+  res.insertAdjacentHTML("beforeend",soupMatch(rank)+fmHTML()+movesHTML());
   if(scroll)document.getElementById("recipe").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
 
@@ -651,6 +667,43 @@ $("#fsList").innerHTML=FS.map(([t,tip],i)=>`<li><label><input type="checkbox" id
 $("#fsList").addEventListener("change",e=>{const i=+e.target.dataset.fs;fsDone=e.target.checked?[...new Set([...fsDone,i])]:fsDone.filter(x=>x!==i);store.set("fs",fsDone);drawFS()});
 $("#fsReset").addEventListener("click",()=>{fsDone=[];store.set("fs",fsDone);document.querySelectorAll("#fsList input").forEach(c=>c.checked=false);drawFS()});
 drawFS();
+
+/* ready-made formulas */
+const FM=[
+{id:"xchc",n:"Xiao Chai Hu Tang",zh:"小柴胡湯",ic:"柴",en:"Minor bupleurum formula · granules",t:0,av:["preg"],
+ q:"An herbal formula for when you're sick. The one we reach for with flus or coughs.",
+ tcm:"A classic formula for a cold or flu that lingers, in TCM terms stuck \"half inside, half outside\": alternating chills and fever, a bitter taste, low appetite.",
+ take:"Dissolve the granules in hot water. Follow the package dose.",
+ warn:"Rare but serious lung and liver reactions have been reported. Don't take it with interferon, and check with a doctor first if you have liver disease, take other medicines or are pregnant."},
+{id:"zss",n:"Zhi Sou San",zh:"止嗽散",ic:"嗽",en:"Stop-cough powder · granules",t:0,
+ q:"Stops your cough. It really helps with that post-nasal-drip coughing.",
+ tcm:"For the tail end of a cold, when a tickly cough with a little phlegm hangs on.",
+ take:"Dissolve a sachet in hot water. Follow the package dose.",
+ warn:"Contains licorice. Check with a doctor if you have high blood pressure or heart or kidney problems. A cough lasting more than 3 weeks needs a doctor."},
+{id:"blg",n:"Banlangen",zh:"板藍根",ic:"板",en:"Isatis root · granules",t:-2,
+ q:"My favorite thing when I have a sore throat. You can take it multiple times a day.",
+ tcm:"A cold herb that clears heat. For a hot, red, sore throat at the start of a cold.",
+ take:"Mix a sachet into hot water and drink it.",
+ warn:"Very cooling, so skip it if you run cold or have loose stools. Many versions contain sugar, so look for a sugar-free one if you have diabetes. Meant for a few days, not daily use."},
+{id:"ppk",n:"Pei Pa Koa",zh:"枇杷膏",ic:"枇",en:"Honey loquat syrup",t:-1,
+ q:"It really cools the throat down. It comes in individual packets, so I bring it on the plane.",
+ tcm:"Loquat leaf, fritillaria bulb and honey, to soothe a sore throat and dry, tickly cough.",
+ take:"Take straight from the spoon or packet, or stir into warm water.",
+ warn:"Contains honey, so never give it to a baby under 1. It's high in sugar if you have diabetes."},
+{id:"pearl",n:"Pure Pearl Powder",zh:"珍珠末",ic:"珍",en:"Finely ground pearl",t:-1,av:["preg"],
+ q:"It calms your Shen, so it helps with anxiety, and it also helps luminize your skin.",
+ tcm:"\"Shen\" is the spirit or mind. Pearl is said to calm it and to clear and brighten the skin.",
+ take:"Taken internally in small amounts. She stresses being careful about the dose and how long you take it.",
+ warn:"Pearl is mostly calcium, which can block absorption of some antibiotics and thyroid medicines. Check that it's tested for heavy metals, and skip it in pregnancy unless your doctor agrees."}
+];
+const fmIcon=f=>`<svg viewBox="0 0 56 56" width="64" height="64" aria-hidden="true"><rect x="6" y="4" width="44" height="48" fill="url(#orb)" class="grain"/><text x="28" y="36" text-anchor="middle" class="zh" font-size="22" fill="#111">${f.ic}</text></svg>`;
+$("#fmList").innerHTML=FM.map(f=>`<article class="fmc" id="fm-${f.id}">${fmIcon(f)}<div><h3>${esc(f.n)}<span class="zh">${f.zh}</span></h3><div class="en">${esc(f.en)} · ${TEMP[f.t]}</div><q>${esc(f.q)}</q><dl><dt>In TCM</dt><dd>${esc(f.tcm)}</dd><dt>How it's taken</dt><dd>${esc(f.take)}</dd></dl><div class="note warn">${esc(f.warn)}</div></div></article>`).join("");
+function fmHTML(){
+  const ids=[...new Set(st.sel.flatMap(id=>byId(id).fm||[]))];
+  const ok=FM.filter(f=>ids.includes(f.id)&&!(f.av||[]).some(a=>st.av.includes(a))&&!(st.pat==="cold"&&f.t<=-2)&&!(st.pat==="hot"&&f.t>=2));
+  if(!ok.length)return"";
+  return `<div class="note info mvres">Ready-made formulas for this: ${ok.map(f=>`<a href="#fm-${f.id}" style="color:inherit;font-weight:700">${esc(f.n)}</a>`).join(", ")}. They're medicines, so read the cautions first.</div>`;
+}
 
 /* library */
 $("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="temp">· ${TEMP[h.t]}</span><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
