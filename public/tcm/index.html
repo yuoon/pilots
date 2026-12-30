@@ -176,7 +176,9 @@ h2+.sub{margin-top:12px}
 #hero{max-width:340px;margin:0 auto;order:-1}header .wrap{gap:8px}}
 @media(max-width:700px){
  nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
- nav .wrap{flex-wrap:nowrap;justify-content:space-between;gap:0;padding:4px 8px}
+ nav .wrap{flex-wrap:nowrap;justify-content:flex-start;gap:0;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ nav .wrap::-webkit-scrollbar{display:none}
+ nav a{flex:none}
  nav b{display:none}nav a{padding:14px 6px;font-size:11.5px;letter-spacing:.06em}
  body{padding-bottom:64px}html{scroll-padding-top:16px}
  .step output{min-width:6em}}
@@ -190,7 +192,7 @@ h2+.sub{margin-top:12px}
 <filter id="grain" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix type="saturate" values="0" result="g"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.15" result="m"/><feComposite in="g" in2="m" operator="in" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in"/></filter>
 <radialGradient id="orb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e9e9e9"/><stop offset=".55" stop-color="#8d8d8d"/><stop offset="1" stop-color="#2a2a2a"/></radialGradient>
 </defs></svg>
-<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#soups">Brews</a><a href="#move">Move</a><a href="#fengshui">Feng shui</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
+<nav><div class="wrap"><b>Herbal pantry finder</b><a href="#find">Find</a><a href="#soups">Brews</a><a href="#move">Move</a><a href="#formulas">Pharmacy</a><a href="#fengshui">Feng shui</a><a href="#herbs">Herbs</a><a href="#safety">Safety</a></div></nav>
 
 <header class="band" id="find"><div class="wrap">
   <div>
