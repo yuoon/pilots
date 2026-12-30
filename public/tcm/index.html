@@ -144,6 +144,11 @@ footer{color:var(--mute);font-size:12px;letter-spacing:.04em;line-height:1.7;pad
 footer p{margin:0 0 6px;max-width:70em}
 .grain{filter:url(#grain)}
 h2+.sub{margin-top:12px}
+img.ph{border-radius:50%;object-fit:cover;display:block;background:#222;filter:saturate(.85)}
+.herb{grid-template-columns:96px minmax(0,1fr)!important}
+.herb img.ph,.herb svg{width:96px!important;height:96px!important}
+.rank li img.ph{width:52px;height:52px}
+.cred{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px;letter-spacing:.02em}.cred a{color:inherit}
 .fms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));column-gap:40px;margin-top:22px;border-top:1px solid var(--line)}
 .fmc{border-bottom:1px solid var(--line);padding:24px 2px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px}
 .fmc svg{width:64px;height:64px}
@@ -394,7 +399,9 @@ st.sel=st.sel.filter(id=>S.some(s=>s.id===id));
 const save=()=>{store.set("sel",st.sel);store.set("fmt",st.fmt);store.set("srv",st.srv);store.set("pat",st.pat);store.set("av",st.av)};
 const byId=id=>S.find(s=>s.id===id);
 
-function icon(k,sz){return `<svg viewBox="0 0 56 56" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="url(#orb)" class="grain"/><text x="28" y="37" text-anchor="middle" class="zh" font-size="22" fill="#111">${H[k].ic||H[k].zh[0]}</text></svg>`}
+/* photos: filled in from img/credits */
+const PH={};
+function icon(k,sz){if(PH[k])return `<img class="ph" src="${PH[k].f}" width="${sz}" height="${sz}" alt="${esc(H[k].en)}" loading="lazy" decoding="async">`;return `<svg viewBox="0 0 56 56" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="url(#orb)" class="grain"/><text x="28" y="37" text-anchor="middle" class="zh" font-size="22" fill="#111">${H[k].ic||H[k].zh[0]}</text></svg>`}
 
 /* quick chips */
 function drawGroups(){
@@ -708,7 +715,7 @@ function fmHTML(){
 }
 
 /* library */
-$("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb">${icon(k,56)}<div><h3>${h.n} <span class="zh">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="temp">· ${TEMP[h.t]}</span><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div></div></article>`}).join("");
+$("#lib").innerHTML=Object.keys(H).map(k=>{const h=H[k];return `<article class="herb"><div>${icon(k,96)}</div><div><h3>${h.n} <span class="zh">${h.zh}</span></h3><div class="en">${esc(h.en)}<span class="temp">· ${TEMP[h.t]}</span><span class="flag ${EV[h.ev][1]}">${EV[h.ev][0]}</span></div><p>${esc(h.act)}</p><div class="use">For ${esc(h.use.charAt(0).toLowerCase()+h.use.slice(1))}</div>${PH[k]?`<div class="cred">Photo: <a href="${PH[k].src}" rel="noopener">${esc(PH[k].by||"Wikimedia Commons")}</a>, ${esc(PH[k].lic)}</div>`:""}</div></article>`}).join("");
 
 /* events */
 $("#q").addEventListener("input",drawSug);
